@@ -4,7 +4,7 @@ An industry collaboration showcase for the cr8OS quantum-native reference build,
 
 ## What this is
 
-`showcase.html` is a single self-contained interactive page. It separates the substrate contract from the silicon beneath it, lists the open repositories anchoring the collaboration, describes the Web 5 QNS networking layers, sets out what an open-source Brax3 reference build proves to the industry, and states the partner, licensing, economic, cryptographic, physical and brain-model layers of the Afolabi Unified Framework.
+`index.html` is a single self-contained interactive page. It separates the substrate contract from the silicon beneath it, lists the open repositories anchoring the collaboration, describes the Web 5 QNS networking layers, sets out what an open-source Brax3 reference build proves to the industry, and states the partner, licensing, economic, cryptographic, physical and brain-model layers of the Afolabi Unified Framework.
 
 ## Sections
 
@@ -24,7 +24,7 @@ The showcase links these public repositories: `aevov/neuronance`, `aevov/qns`, `
 
 ## Viewing
 
-Open `showcase.html` in a browser. The page carries its own styles and scripts; there are no external dependencies.
+Live at <https://aevov.github.io/cr8os-brax3-showcase/> via GitHub Pages. The page is `index.html`, served from the `main` branch root with `.nojekyll` present, so it carries its own styles and scripts with no external dependencies and no build step. You can also open `index.html` directly in a browser.
 
 ## License
 
