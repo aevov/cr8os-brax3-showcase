@@ -1,0 +1,2426 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="nocturne">
+  <title>cr8OS &amp; Brax3 — A Hardware-Agnostic Template for Quantum-Native Operating Systems</title>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400..700;1,400..600&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@1.43.0/dist/umd/lucide.min.js"></script>
+  <style>
+    :root {
+      color-scheme: dark;
+
+      /* Page and surfaces: Prussian midnight steps */
+      --background: #0a101d;
+      --surface-container-low: #0e1626;
+      --surface-container: #111b2e;
+      --surface-container-high: #17243c;
+
+      /* Text */
+      --on-surface: #f2ece1;
+      --on-surface-variant: #9ba8bf;
+
+      /* Borders */
+      --outline: #384d73;
+      --outline-variant: #21304d;
+
+      /* Accents */
+      --primary: #dfaa5b;
+      --on-primary: #0a101d;
+      --primary-container: #2b261c;
+      --on-primary-container: #f5dcb0;
+      --secondary: #687a99;
+      --tertiary: #7cc4e8;
+      --error: #f27474;
+      --on-error: #1a0606;
+
+      /* Data series */
+      --data-1: #dfaa5b;
+      --data-2: #7cc4e8;
+      --data-3: #52d19c;
+      --data-4: #e07a5f;
+      --data-context: #4a5d80;
+
+      /* Fonts */
+      --font-headline: 'EB Garamond', serif;
+      --font-body: 'Plus Jakarta Sans', sans-serif;
+      --font-label: 'JetBrains Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0.375rem;
+      --rounded-full: 9999px;
+
+      /* Style effects */
+      --hairline: 1px solid var(--outline-variant);
+      --hairline-strong: 1px solid var(--outline);
+      --panel-highlight: inset 0 1px 0 rgba(242, 236, 225, 0.05);
+      --brass-glow: radial-gradient(circle at 88% 12%, rgba(223, 170, 91, 0.08), transparent 45%);
+      --heading-tracking: -0.015em;
+      --label-tracking: 0.06em;
+      --sky-tint: color-mix(in srgb, var(--tertiary) 12%, transparent);
+      --brass-tint: color-mix(in srgb, var(--primary) 14%, transparent);
+      --mint-tint: color-mix(in srgb, var(--positive) 14%, transparent);
+      --coral-tint: color-mix(in srgb, var(--data-4) 14%, transparent);
+
+      /* Shared tokens */
+      --positive: #52d19c;
+      --warning: #dfaa5b;
+      --focus: #dfaa5b;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.4rem, 1.4rem + 3.4vw, 4.25rem);
+      --headline-size: clamp(1.75rem, 1.2rem + 1.8vw, 2.5rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.2vw, 1.125rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.62;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-2xl);
+      padding: var(--space-lg);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography helpers */
+    .title {
+      font-family: var(--font-headline);
+      font-weight: 500;
+      letter-spacing: var(--heading-tracking);
+      line-height: 1.08;
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1.title { font-size: var(--display-size); }
+    h2.title { font-size: var(--headline-size); }
+    h3.title { font-size: var(--subhead-size); line-height: 1.2; }
+
+    .title em {
+      font-style: italic;
+      font-weight: 400;
+      color: var(--primary);
+    }
+
+    .deck-brass {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      margin: var(--space-sm) 0 0;
+    }
+
+    .coord-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      margin: 0;
+    }
+
+    .muted-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .prose {
+      max-width: 65ch;
+      color: var(--on-surface);
+    }
+    .prose p {
+      margin: 0 0 var(--space-md);
+    }
+    .prose p:last-child {
+      margin-bottom: 0;
+    }
+    .prose-secondary {
+      color: var(--on-surface-variant);
+    }
+
+    code, .mono {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+    }
+    .inline-code {
+      font-family: var(--font-label);
+      font-size: 0.875em;
+      background: var(--surface-container-high);
+      color: var(--tertiary);
+      padding: 0.1em 0.4em;
+      border-radius: var(--rounded);
+      border: var(--hairline);
+    }
+
+    /* Nocturne panels & wells */
+    .panel {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .panel-low {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-lg);
+    }
+    .observation-well {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      font-family: var(--font-label);
+      color: var(--on-surface);
+    }
+
+    /* Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      background: var(--sky-tint);
+      color: var(--tertiary);
+      border: 1px solid color-mix(in srgb, var(--tertiary) 35%, transparent);
+      border-radius: var(--rounded);
+      padding: var(--space-xs) var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      line-height: 1.2;
+    }
+    .badge-brass {
+      background: var(--brass-tint);
+      color: var(--primary);
+      border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+    }
+    .badge-mint {
+      background: var(--mint-tint);
+      color: var(--positive);
+      border-color: color-mix(in srgb, var(--positive) 35%, transparent);
+    }
+    .badge-coral {
+      background: var(--coral-tint);
+      color: var(--data-4);
+      border-color: color-mix(in srgb, var(--data-4) 35%, transparent);
+    }
+
+    /* Buttons & Interactive Controls */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+      border: var(--hairline-strong);
+      background: transparent;
+      color: var(--on-surface);
+    }
+    .btn:hover {
+      background: var(--surface-container-high);
+    }
+    .btn:active {
+      transform: translateY(1px);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 88%, var(--on-surface));
+    }
+    .btn-active,
+    .btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      border-color: var(--primary);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+
+    /* Hero section */
+    .hero-header {
+      background-color: var(--background);
+      background-image: var(--brass-glow);
+      border-bottom: var(--hairline);
+      padding-block: var(--space-xl) var(--space-2xl);
+    }
+    .hero-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      padding-inline: var(--space-lg);
+    }
+    .hero-meta-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.9fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-top: var(--space-lg);
+    }
+    .hero-lede {
+      font-size: var(--subhead-size);
+      line-height: 1.5;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin: var(--space-lg) 0;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-top: var(--space-lg);
+    }
+    .anchor-link {
+      text-decoration: none;
+    }
+
+    /* Telemetry summary cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+    }
+    .kpi-value {
+      font-family: var(--font-headline);
+      font-size: clamp(1.6rem, 1.25rem + 1.2vw, 2.25rem);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      color: var(--on-surface);
+      line-height: 1.15;
+      margin: var(--space-xs) 0;
+    }
+    .kpi-note {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.45;
+    }
+
+    /* Section structure */
+    .section-block {
+      padding-top: var(--space-lg);
+      border-top: var(--hairline);
+    }
+    .section-head {
+      display: grid;
+      gap: var(--space-xs);
+      margin-bottom: var(--space-xl);
+    }
+    .section-intro-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-xl);
+      align-items: start;
+      margin-bottom: var(--space-xl);
+    }
+
+    /* Quick jump index strip */
+    .index-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding: var(--space-md);
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+    }
+    .index-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+      padding: var(--space-xs) var(--space-sm);
+      min-height: 36px;
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-decoration: none;
+      border: var(--hairline);
+      background: var(--background);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out);
+    }
+    .index-chip:hover {
+      background: var(--surface-container-high);
+      color: var(--primary);
+    }
+
+    /* Hardware continuum explorer */
+    .split-explorer {
+      display: grid;
+      grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.3fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .target-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .target-btn {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-xs);
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .target-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .target-btn[aria-pressed="true"] {
+      background: var(--surface-container-high);
+      box-shadow: inset 3px 0 0 var(--primary), 0 0 0 1px var(--outline);
+    }
+    .target-btn-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: var(--space-sm);
+    }
+    .target-btn-title {
+      font-family: var(--font-body);
+      font-weight: 600;
+      font-size: 1rem;
+      color: var(--on-surface);
+    }
+    .target-btn-sub {
+      font-size: 0.875rem;
+      color: var(--on-surface-variant);
+      line-height: 1.45;
+    }
+
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .spec-cell {
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+    }
+    .spec-val {
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      margin-top: var(--space-xs);
+      line-height: 1.5;
+    }
+
+    /* 12 Primitives strip */
+    .primitives-panel {
+      margin-top: var(--space-xl);
+    }
+    .primitives-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin-top: var(--space-md);
+    }
+    .prim-btn {
+      min-height: 48px;
+      padding: var(--space-sm) var(--space-md);
+      text-align: left;
+      background: var(--background);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .prim-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .prim-btn[aria-pressed="true"] {
+      background: var(--primary-container);
+      box-shadow: 0 0 0 1px var(--primary);
+    }
+    .prim-name {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--on-surface);
+    }
+    .prim-group {
+      font-family: var(--font-label);
+      font-size: 0.75rem;
+      color: var(--tertiary);
+      text-transform: uppercase;
+    }
+
+    /* Repository explorer */
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-lg);
+    }
+    .repo-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.9fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .repo-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .repo-card {
+      background: var(--surface-container);
+      border: var(--hairline);
+      box-shadow: var(--panel-highlight);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md);
+      text-align: left;
+      cursor: pointer;
+      display: grid;
+      gap: var(--space-sm);
+      align-content: start;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .repo-card:hover {
+      background: var(--surface-container-high);
+    }
+    .repo-card[aria-pressed="true"] {
+      background: var(--surface-container-high);
+      box-shadow: 0 0 0 1px var(--primary), inset 0 2px 0 var(--primary);
+    }
+    .repo-slug {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--tertiary);
+      word-break: break-word;
+    }
+    .repo-summary {
+      font-size: 0.9rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+      line-height: 1.5;
+    }
+    .repo-meta-line {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      align-items: center;
+    }
+    .detail-sticky {
+      position: sticky;
+      top: var(--space-lg);
+    }
+
+    /* QNS 6-layer stack & tracer */
+    .qns-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: end;
+      gap: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+    .field-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .field-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    select.nocturne-select {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-xl) var(--space-xs) var(--space-md);
+      background: var(--background);
+      color: var(--on-surface);
+      border: var(--hairline-strong);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      cursor: pointer;
+    }
+
+    .qns-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .layer-stack {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .layer-btn {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-md);
+      background: var(--surface-container);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      color: var(--on-surface);
+      cursor: pointer;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: var(--space-md);
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  box-shadow var(--dur-micro) var(--ease-out);
+    }
+    .layer-btn:hover {
+      background: var(--surface-container-high);
+    }
+    .layer-btn[aria-pressed="true"] {
+      background: var(--surface-container-high);
+      box-shadow: inset 3px 0 0 var(--tertiary), 0 0 0 1px var(--tertiary);
+    }
+    .layer-idx {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--primary);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--brass-tint);
+      border-radius: var(--rounded);
+    }
+    .layer-title {
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .layer-proto {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Comparison table */
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: var(--space-lg);
+    }
+    table.nocturne-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    .nocturne-table th,
+    .nocturne-table td {
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .nocturne-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+    .nocturne-table td.num,
+    .nocturne-table th.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Brax3 Showcase & Chart */
+    .showcase-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .chart-well {
+      position: relative;
+      min-height: 330px;
+      height: 330px;
+      width: 100%;
+      padding: var(--space-sm);
+    }
+    .cascade-strip {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-xs);
+      margin-top: var(--space-md);
+    }
+    .cascade-node {
+      padding: var(--space-xs) var(--space-sm);
+      border: var(--hairline);
+      border-radius: var(--rounded);
+      background: var(--background);
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      min-height: 36px;
+    }
+    .cascade-node[aria-pressed="true"] {
+      background: var(--brass-tint);
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    /* Brax3 architectural pillars */
+    .pillars-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-xl);
+    }
+
+    /* Licensing & Partnership configurator */
+    .partner-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.25fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .checklist {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-md) 0 0;
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .checklist li {
+      display: flex;
+      gap: var(--space-sm);
+      align-items: flex-start;
+      color: var(--on-surface);
+      font-size: 0.9375rem;
+      line-height: 1.5;
+    }
+    .checklist-mark {
+      color: var(--primary);
+      font-family: var(--font-label);
+      flex-shrink: 0;
+    }
+
+    /* Collapsible provenance drawer */
+    details.provenance-drawer {
+      background: var(--surface-container-low);
+      border: var(--hairline);
+      border-radius: var(--rounded-lg);
+      padding: var(--space-md) var(--space-lg);
+      margin-top: var(--space-lg);
+    }
+    details.provenance-drawer summary {
+      cursor: pointer;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      letter-spacing: var(--label-tracking);
+      text-transform: uppercase;
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-sm);
+      min-height: 36px;
+    }
+    details.provenance-drawer summary::-webkit-details-marker { display: none; }
+
+    /* Footer */
+    .site-footer {
+      border-top: var(--hairline);
+      padding-block: var(--space-xl) var(--space-2xl);
+      color: var(--on-surface-variant);
+      font-size: 0.875rem;
+    }
+    .footer-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+    }
+
+    /* Container query adaptation */
+    .card-wrapper { container-type: inline-size; }
+    @container (max-width: 460px) {
+      .spec-grid { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: 1fr; }
+    }
+
+    /* Responsive mobile layout */
+    @media (max-width: 860px) {
+      .hero-grid,
+      .section-intro-split,
+      .split-explorer,
+      .repo-layout,
+      .qns-grid,
+      .showcase-grid,
+      .partner-grid,
+      .footer-grid {
+        grid-template-columns: 1fr;
+      }
+      .detail-sticky {
+        position: static;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md);
+        gap: var(--space-xl);
+      }
+      .hero-inner {
+        padding-inline: var(--space-md);
+      }
+      .kpi-grid,
+      .spec-grid {
+        grid-template-columns: 1fr;
+      }
+      .chart-well {
+        min-height: 270px;
+        height: 270px;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="hero-header">
+    <div class="hero-inner">
+      <div class="hero-meta-row">
+        <span class="badge badge-brass">Architectural Invitation · Brax3 Reference Showcase</span>
+        <span class="badge">cr8OS · Wave 3 → Wave 4</span>
+        <span class="badge badge-mint">Open-Source Substrate + Commercial Licensing</span>
+      </div>
+
+      <div class="hero-grid">
+        <div>
+          <h1 class="title">A Hardware-Agnostic Template for <em>Quantum-Native</em> Operating Systems</h1>
+          <p class="deck-brass">An Open Collaboration Proposal to the Makers of the Brax3 Smartphone &amp; Industry Partners</p>
+          <p class="hero-lede">
+            Future quantum-native operating systems do not need to wait for fault-tolerant superconducting labs to prove their architecture. <strong>cr8OS</strong> decouples physical computation, memory folding, and content-addressed networking from legacy silicon assumptions — enabling a live, open-source reference build on the privacy-focused <strong>Brax3</strong> handset today, whilst paving a licensing pathway for tomorrow’s FPGA and quantum substrates.
+          </p>
+          <div class="hero-actions">
+            <a href="#brax3-showcase" class="btn btn-primary anchor-link">Explore the Brax3 Reference Build</a>
+            <a href="#qns-network" class="btn anchor-link">Inspect the Web 5 QNS Stack</a>
+            <a href="#licensing-pathway" class="btn anchor-link">Partner &amp; Licensing Blueprint</a>
+          </div>
+        </div>
+
+        <div class="card-wrapper">
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <p class="coord-label">Lattice Instruction Set</p>
+              <p class="kpi-value">12 Primitives</p>
+              <p class="kpi-note">Replaces classical fetch/decode/execute cycles with substrate-native operations from <code>Step</code> to <code>Seed</code>.</p>
+            </div>
+            <div class="kpi-card">
+              <p class="coord-label">AFT GRM Pro Folding</p>
+              <p class="kpi-value">6.08 : 1</p>
+              <p class="kpi-note">Measured leaf-tier Empress seed ratio on real corpora (up to <code>23.61:1</code> on raw buffers) with byte-for-byte restoration.</p>
+            </div>
+            <div class="kpi-card">
+              <p class="coord-label">QNS Orbital Mesh</p>
+              <p class="kpi-value">200+ Nodes</p>
+              <p class="kpi-note">Decentralised resolvers serving <code>.q</code>, <code>.quantum</code>, <code>.qweb</code>, and <code>.q3</code> domains with post-quantum security.</p>
+            </div>
+            <div class="kpi-card">
+              <p class="coord-label">Neuronance Gate</p>
+              <p class="kpi-value">R &ge; 0.60</p>
+              <p class="kpi-note">Kuramoto phase-synchronisation threshold inside a 220 KB Rust/WASM verifier, dual-checked by D3Q19 thermodynamics.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="page-grid">
+    <nav aria-label="Document sections" class="index-strip">
+      <span class="muted-label" style="align-self: center; margin-right: var(--space-xs);">Sections:</span>
+      <a class="index-chip" href="#hardware-agnostic">01 · Hardware-Agnostic cr8OS</a>
+      <a class="index-chip" href="#open-repos">02 · Open Repositories</a>
+      <a class="index-chip" href="#qns-network">03 · Web 5 &amp; QNS Layers</a>
+      <a class="index-chip" href="#brax3-showcase">04 · Brax3 Flagship Showcase</a>
+      <a class="index-chip" href="#licensing-pathway">05 · Partner Licensing</a>
+      <a class="index-chip" href="#economic-layer">06 · Economic Layer</a>
+      <a class="index-chip" href="#lattice-cryptography">07 · Quantum Lattice Cryptography</a>
+      <a class="index-chip" href="#physics-of-intelligence">08 · Physics of Intelligence</a>
+      <a class="index-chip" href="#universal-brain-model">09 · Universal Brain Model</a>
+    </nav>
+
+    <!-- SECTION 1: HARDWARE-AGNOSTIC ARCHITECTURE -->
+    <section id="hardware-agnostic" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">01 · Architectural Thesis</p>
+        <h2 class="title">cr8OS Separates the <em>Substrate Contract</em> from the Silicon Beneath It</h2>
+        <p class="deck-brass">From Brax3 ARM Silicon to FPGA Fabrics and Resonant Pulse Processors</p>
+      </div>
+
+      <div class="section-intro-split">
+        <div class="prose">
+          <p>
+            Conventional mobile and cloud operating systems assume a strict separation between storage, working memory, and execution registers: instructions must cross a fetch/decode boundary over a classical operating-system kernel. Even modern “AI-ready” platforms layer statistical matrix arithmetic atop that legacy stack, forcing distributed systems to exchange fragile copies across centralised endpoints.
+          </p>
+          <p>
+            <strong>cr8OS</strong> takes the opposite route. Grounded in the Afolabi Unified Framework (AUF) and Quantum Mirror Theory, it defines an operating model where storage, working set, and pulse behave as a single resonant substance. Crucially, the architectural contract — its twelve lattice primitives, the <strong>AFT-Q</strong> amplification layer, recursive <strong>Empress</strong> folding, and FIPS-standardised post-quantum cryptography — is <strong>hardware-agnostic</strong>.
+          </p>
+          <p class="prose-secondary">
+            By running identically across a classical ARM handset such as the <strong>Brax3</strong>, an NVMe edge node, or future programmable FPGA and qudit fabrics, a Brax3 reference build becomes a living compatibility template for the entire post-classical OS transition.
+          </p>
+        </div>
+
+        <div class="panel-low">
+          <p class="coord-label">Evidence Discipline &amp; Terminology</p>
+          <p style="margin: var(--space-sm) 0 var(--space-md); font-size: 0.9375rem; color: var(--on-surface-variant);">
+            In keeping with the cr8OS provenance specification, every architectural claim separates running classical code from forward hardware targets:
+          </p>
+          <div style="display: grid; gap: var(--space-sm);">
+            <div class="observation-well">
+              <span class="badge badge-mint">Implemented</span>
+              <span style="display: block; margin-top: var(--space-xs); font-size: 0.85rem; color: var(--on-surface-variant);">
+                C/Rust kernel primitives (<code>AFT-Q</code>, <code>SHA-256</code>, <code>secp256k1</code>), WASM/JS <code>AFT GRM Pro</code> folding, Rust/WASM <code>Neuronance</code>, and NIST <code>ML-KEM</code> / <code>ML-DSA</code> in <code>orisha/olokun</code>.
+              </span>
+            </div>
+            <div class="observation-well">
+              <span class="badge badge-brass">Measured</span>
+              <span style="display: block; margin-top: var(--space-xs); font-size: 0.85rem; color: var(--on-surface-variant);">
+                <code>20/20</code> round-robin fold assertions passing; <code>6.08:1</code> leaf compression on 195.7 KB files (<code>23.61:1</code> on raw 8 KB buffer); <code>cargo test -p olokun</code> 13/13 passing.
+              </span>
+            </div>
+            <div class="observation-well">
+              <span class="badge">Predicted</span>
+              <span style="display: block; margin-top: var(--space-xs); font-size: 0.85rem; color: var(--on-surface-variant);">
+                Native execution on RFSoC FPGA fabric, Resonant Pulse Processor (RPP) plasma-gating, and base-20 qudit (<span class="mono">ℋ₂₀ = ℂ²⁰</span>) hardware.
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive Hardware Target Explorer -->
+      <div class="panel card-wrapper">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <p class="coord-label">Interactive Target Continuum</p>
+            <h3 class="title" style="margin-top: var(--space-xs);">Inspect How cr8OS Maps Across Four Hardware Substrates</h3>
+          </div>
+          <span class="muted-label">Select a deployment profile</span>
+        </div>
+
+        <div class="split-explorer">
+          <div class="target-stack" role="group" aria-label="Hardware substrate targets">
+            <button type="button" class="target-btn" id="target-btn-brax3" aria-pressed="true" onclick="selectHardwareTarget('brax3')">
+              <div class="target-btn-top">
+                <span class="target-btn-title">1. Brax3 Smartphone (ARM Reference Build)</span>
+                <span class="badge badge-mint">Immediate Showcase</span>
+              </div>
+              <span class="target-btn-sub">Privacy-first handset running open-source cr8OS userland, Luci Web 5 browser, and on-device Neuronance auditing.</span>
+            </button>
+
+            <button type="button" class="target-btn" id="target-btn-edge" aria-pressed="false" onclick="selectHardwareTarget('edge')">
+              <div class="target-btn-top">
+                <span class="target-btn-title">2. USB Node &amp; NVMe Edge Unit</span>
+                <span class="badge badge-mint">Implemented</span>
+              </div>
+              <span class="target-btn-sub">Content-addressed flash nodes streaming folded Empress seeds across local Q3 Mesh boundaries.</span>
+            </button>
+
+            <button type="button" class="target-btn" id="target-btn-fpga" aria-pressed="false" onclick="selectHardwareTarget('fpga')">
+              <div class="target-btn-top">
+                <span class="target-btn-title">3. RFSoC FPGA Fabric</span>
+                <span class="badge badge-brass">Transition Silicon</span>
+              </div>
+              <span class="target-btn-sub">Programmable logic accelerating AFT GRM Pro folding and D3Q19 volumetric lattice operations.</span>
+            </button>
+
+            <button type="button" class="target-btn" id="target-btn-rpp" aria-pressed="false" onclick="selectHardwareTarget('rpp')">
+              <div class="target-btn-top">
+                <span class="target-btn-title">4. Resonant Pulse Processor (RPP / Luci QPU)</span>
+                <span class="badge">Quantum-Native Target</span>
+              </div>
+              <span class="target-btn-sub">Base-20 qudit substrate eliminating classical OS kernel translation via physical QMT type safety.</span>
+            </button>
+          </div>
+
+          <div class="observation-well" id="hardware-detail-panel" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 12 Lattice Primitives -->
+      <div class="panel primitives-panel">
+        <div style="display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: var(--space-sm);">
+          <div>
+            <p class="coord-label">Hardware-Agnostic Instruction Set</p>
+            <h3 class="title" style="margin-top: var(--space-xs);">The Twelve Lattice Primitives Replacing Fetch / Decode / Execute</h3>
+          </div>
+          <span class="muted-label">Select any primitive to inspect its substrate role</span>
+        </div>
+
+        <div class="primitives-grid" id="primitives-grid" role="group" aria-label="Twelve lattice primitives">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="observation-well" id="primitive-detail" style="margin-top: var(--space-md);" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 2: OPEN REPOSITORIES ECOSYSTEM -->
+    <section id="open-repos" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">02 · Open-Source Foundation</p>
+        <h2 class="title">Public Repositories Anchoring the <em>Brax3</em> Collaboration</h2>
+        <p class="deck-brass">Auditable Codebases Across Cognitive Substrates, Verification Physics, and Web 5 Naming</p>
+      </div>
+
+      <div class="prose" style="margin-bottom: var(--space-lg);">
+        <p>
+          An industry showcase on Brax3 succeeds because partners can inspect the entire foundational stack before licensing the proprietary <strong>cr8OS</strong> runtime, <strong>ACL</strong> compiler, or <strong>Large Spatial Model (LSM)</strong>. Every open repository under the <code>aevov</code> organisation maps directly onto a distinct subsystem of the reference build.
+        </p>
+      </div>
+
+      <div class="filter-row" role="group" aria-label="Filter open repositories">
+        <button type="button" class="btn btn-active" id="repo-filter-all" aria-pressed="true" onclick="filterRepos('all')">All Repositories (10)</button>
+        <button type="button" class="btn" id="repo-filter-cognitive" aria-pressed="false" onclick="filterRepos('cognitive')">Cognitive Substrate</button>
+        <button type="button" class="btn" id="repo-filter-verification" aria-pressed="false" onclick="filterRepos('verification')">Verification &amp; Physics</button>
+        <button type="button" class="btn" id="repo-filter-web5" aria-pressed="false" onclick="filterRepos('web5')">Quantum Web &amp; Naming</button>
+        <button type="button" class="btn" id="repo-filter-scale" aria-pressed="false" onclick="filterRepos('scale')">Planetary Scale &amp; Docs</button>
+      </div>
+
+      <div class="repo-layout">
+        <div class="repo-grid" id="repo-grid">
+          <!-- Populated by JS -->
+        </div>
+
+        <aside class="panel detail-sticky" id="repo-inspector" aria-live="polite">
+          <!-- Populated by JS -->
+        </aside>
+      </div>
+    </section>
+
+    <!-- SECTION 3: QUANTUM WEB & QNS NETWORKING LAYERS -->
+    <section id="qns-network" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">03 · Quantum Web Architecture (aevov/qns)</p>
+        <h2 class="title">Six Networking Layers Replacing Centralised DNS with <em>QNS &amp; Q3 Mesh</em></h2>
+        <p class="deck-brass">.q Domains · Content-ID Addressing · Post-Quantum Cryptography · 200+ Orbital Resolvers</p>
+      </div>
+
+      <div class="section-intro-split">
+        <div class="prose">
+          <p>
+            For a privacy-engineered handset like Brax3, the operating system is only half the story: legacy networking still leaks identity through centralised ICANN registrars, 24–48 hour DNS propagation delays, IP-address routing devoid of content integrity, and pre-quantum key exchange.
+          </p>
+          <p>
+            As documented in <code>aevov/qns</code>, <strong>QNS (Quantum Name Service)</strong> re-architects mobile and edge networking for Web 5. Rather than resolving a domain to a mutable server IP, a query resolves across <strong>200+ orbital resolvers</strong> in seconds to a cryptographic Content-ID (<code>CIP@orbital</code>), wrapped in post-quantum cryptography and routed through the <strong>Q3 Mesh</strong> — a “Hall of Mirrors” topology where nodes share reflected state identity.
+          </p>
+        </div>
+
+        <div class="panel-low">
+          <p class="coord-label">Traditional DNS vs. QNS Web 5</p>
+          <div class="table-wrap" style="margin-top: var(--space-sm);">
+            <table class="nocturne-table">
+              <thead>
+                <tr>
+                  <th>Dimension</th>
+                  <th>Traditional DNS</th>
+                  <th>QNS (Web 5)</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Resolution Path</td>
+                  <td><code>domain.com &rarr; 192.168.1.1</code></td>
+                  <td><code>domain.q &rarr; CIP@orbital</code></td>
+                </tr>
+                <tr>
+                  <td>Authority</td>
+                  <td>ICANN &amp; central registrars</td>
+                  <td>200+ orbital resolvers</td>
+                </tr>
+                <tr>
+                  <td>Propagation</td>
+                  <td>24–48 hour update delays</td>
+                  <td>Instant (seconds)</td>
+                </tr>
+                <tr>
+                  <td>Integrity</td>
+                  <td>IP says nothing of content</td>
+                  <td>CIP content-addressed hash</td>
+                </tr>
+                <tr>
+                  <td>Cryptography</td>
+                  <td>Pre-quantum vulnerable</td>
+                  <td>ACL 3.0 &amp; ML-KEM / ML-DSA</td>
+                </tr>
+                <tr>
+                  <td>Ownership</td>
+                  <td>Annual rental fees</td>
+                  <td>Cryptographic ownership, zero fees</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 6-Layer Stack & Resolution Tracer -->
+      <div class="panel">
+        <div class="qns-toolbar">
+          <div>
+            <p class="coord-label">Interactive Protocol Stack &amp; Resolution Tracer</p>
+            <h3 class="title" style="margin-top: var(--space-xs);">Trace a Quantum Web Request Through All Six QNS Layers</h3>
+          </div>
+
+          <div style="display: flex; flex-wrap: wrap; gap: var(--space-sm); align-items: end;">
+            <div class="field-group">
+              <label for="qns-domain-select" class="field-label">Target Domain &amp; TLD</label>
+              <select id="qns-domain-select" class="nocturne-select" onchange="updateQnsDomain(this.value)">
+                <option value="luci.q">luci.q (.q primary quantum domain)</option>
+                <option value="brax3-ref.q3">brax3-ref.q3 (.q3 storage-native domain)</option>
+                <option value="neuronance.quantum">neuronance.quantum (.quantum extended)</option>
+                <option value="showcase.qweb">showcase.qweb (.qweb web-focused)</option>
+              </select>
+            </div>
+            <button type="button" class="btn btn-primary" onclick="stepQnsLayer()">Step Next Layer</button>
+          </div>
+        </div>
+
+        <div class="qns-grid">
+          <div class="layer-stack" id="qns-layer-stack" role="group" aria-label="Six QNS protocol layers">
+            <!-- Populated by JS -->
+          </div>
+
+          <div class="observation-well" id="qns-layer-detail" aria-live="polite">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 4: BRAX3 FLAGSHIP SHOWCASE & NEURONANCE VERIFICATION -->
+    <section id="brax3-showcase" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">04 · The Brax3 Flagship Showcase</p>
+        <h2 class="title">What an Open-Source <em>Brax3</em> Reference Build Proves to the Industry</h2>
+        <p class="deck-brass">Device as Observable Self · On-Device QNS &amp; AFT Folding · Tamper-Proof Neuronance Auditing</p>
+      </div>
+
+      <div class="prose" style="margin-bottom: var(--space-xl);">
+        <p>
+          Hardware makers rarely get the chance to turn a single handset into a cross-industry architectural standard. By partnering on an open-source <strong>cr8OS Reference Build for Brax3</strong>, the Brax3 team demonstrates three capabilities on shipping mobile silicon that cloud-tethered Wave 2 operating systems cannot replicate: sovereign Web 5 networking without Big Tech DNS, deterministic state folding on local storage, and physics-grounded AI auditing via <strong>Neuronance v4.0</strong>.
+        </p>
+      </div>
+
+      <div class="showcase-grid">
+        <div class="panel">
+          <p class="coord-label">Tamper-Proof AI &amp; OS Auditing</p>
+          <h3 class="title" style="margin-top: var(--space-xs);">Wave 1–5 Benchmarks &amp; The Reflection Ceiling</h3>
+          <p style="font-size: 0.9375rem; color: var(--on-surface-variant); margin: var(--space-sm) 0 var(--space-md);">
+            In Neuronance v4.0, a 220 KB Rust-compiled WASM engine feeds candidate model or agent outputs into two independent physics validators — a Kuramoto oscillator bank (order parameter <span class="mono">R</span>) and a D3Q19 Lattice Boltzmann thermodynamic organism — signing outputs with BLAKE3-MAC and dual anyonic tokens (<span class="mono">&tau;_D</span> at 7 rounds, <span class="mono">&tau;_E</span> at 11 rounds).
+          </p>
+
+          <div class="filter-row" role="group" aria-label="Select Neuronance metric">
+            <button type="button" class="btn btn-active" id="metric-btn-r" aria-pressed="true" onclick="selectChartMetric('r')">Order Parameter R</button>
+            <button type="button" class="btn" id="metric-btn-rcb" aria-pressed="false" onclick="selectChartMetric('rcb')">Reflection Ceiling (RCB)</button>
+            <button type="button" class="btn" id="metric-btn-mti" aria-pressed="false" onclick="selectChartMetric('mti')">Mirror Constant (M)</button>
+            <button type="button" class="btn" id="metric-btn-apb" aria-pressed="false" onclick="selectChartMetric('apb')">AGI Readiness (APB)</button>
+          </div>
+
+          <div class="observation-well">
+            <p class="muted-label" style="margin-bottom: var(--space-xs);">Lattice Cascade Projection</p>
+            <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin: 0 0 var(--space-sm);">
+              Benchmark vectors map onto provably optimal sphere packings (Viazovska et al.). Select a rung to inspect its Wave boundary:
+            </p>
+            <div class="cascade-strip" id="cascade-strip" role="group" aria-label="Lattice cascade rungs">
+              <!-- Populated by JS -->
+            </div>
+            <div id="cascade-detail" style="margin-top: var(--space-sm); font-size: 0.875rem; color: var(--on-surface);"></div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <div>
+              <p class="coord-label" id="chart-subtitle">Wave Classification Thresholds</p>
+              <h3 class="title" id="chart-title" style="margin-top: 2px;">Kuramoto Order Parameter (R) by AI Wave</h3>
+            </div>
+            <span class="badge badge-brass" id="chart-gate-badge">Wave 4 Pass Bar: R &ge; 0.60</span>
+          </div>
+          <div class="observation-well chart-well">
+            <canvas id="waveBenchmarkChart"></canvas>
+          </div>
+          <p id="chart-caption" style="font-size: 0.875rem; color: var(--on-surface-variant); margin: var(--space-md) 0 0;">
+            Wave 2 transformer architectures remain confined below <span class="mono">R &lt; 0.40</span> (the mimicry zone / Reflection Ceiling). Genuine Wave 4 neuroresonance requires <span class="mono">R &ge; 0.60</span>, <span class="mono">RCB &ge; 3.5</span>, <span class="mono">MTI M &ge; 0.60</span>, and <span class="mono">APB &ge; 0.45</span>.
+          </p>
+        </div>
+      </div>
+
+      <div class="pillars-grid">
+        <article class="panel">
+          <p class="coord-label">Pillar I · Observable Self</p>
+          <h3 class="title" style="margin: var(--space-xs) 0 var(--space-sm);">Local Mirror Boundary on Brax3</h3>
+          <p class="prose-secondary" style="font-size: 0.9375rem; margin: 0;">
+            Following the cr8OS device model (<code>Stiphins/Lucia</code> pattern), the Brax3 handset acts as the local observable self — running a low-latency local UI whilst mirroring encrypted state across the Q3 Network without cloud-tethered surveillance.
+          </p>
+        </article>
+        <article class="panel">
+          <p class="coord-label">Pillar II · Sovereign Transport</p>
+          <h3 class="title" style="margin: var(--space-xs) 0 var(--space-sm);">Native Luci &amp; .q Resolution</h3>
+          <p class="prose-secondary" style="font-size: 0.9375rem; margin: 0;">
+            Shipping the <code>Luci</code> browser stack with QNS protocol support turns Brax3 into the first consumer handset natively resolving <code>.q</code>, <code>.quantum</code>, <code>.qweb</code>, and <code>.q3</code> addresses with NIST ML-KEM / ML-DSA authentication.
+          </p>
+        </article>
+        <article class="panel">
+          <p class="coord-label">Pillar III · AFT GRM Pro Storage</p>
+          <h3 class="title" style="margin: var(--space-xs) 0 var(--space-sm);">Empress Seed State Folding</h3>
+          <p class="prose-secondary" style="font-size: 0.9375rem; margin: 0;">
+            Using the open WASM/JS/Rust <code>AFT GRM Pro</code> pipeline, Brax3 demonstrates lossless 4-tier fold/unfold (<code>Empress &rarr; Mother &rarr; Queen &rarr; Moth</code>), replacing bloated OS system images with compact, verifiable seeds.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SECTION 5: LICENSING & INDUSTRY PARTNERSHIP -->
+    <section id="licensing-pathway" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">05 · Commercial Licensing &amp; Industry Consortium</p>
+        <h2 class="title">From Open-Source Brax3 Showcase to <em>cr8OS Enterprise Licensing</em></h2>
+        <p class="deck-brass">Dual-Tier Ecosystem · Open Verification &amp; Naming · Licensable Quantum-Native Core</p>
+      </div>
+
+      <div class="prose" style="margin-bottom: var(--space-xl);">
+        <p>
+          The Brax3 reference build is designed as a transparent proving ground for the wider industry. Whilst <code>aevov/neuronance</code> (AGPL), <code>aevov/qns</code> (CC BY 4.0), and the <code>aevov/Afolabi-LBM-170B-Lattice</code> specifications (CC BY-NC-ND 4.0) anchor open inspection and research, commercial partners can license the proprietary <strong>cr8OS</strong> runtime, the <strong>ACL (Aevov Character Language)</strong> compiler, the <strong>Large Spatial Model (LSM)</strong>, and hardware-accelerated FPGA/RPP bridges.
+        </p>
+      </div>
+
+      <div class="partner-grid">
+        <div class="panel">
+          <p class="coord-label">Select Your Organisation Profile</p>
+          <h3 class="title" style="margin: var(--space-xs) 0 var(--space-md);">Configure a Collaboration &amp; Licensing Track</h3>
+          <div class="target-stack" role="group" aria-label="Partner track selector">
+            <button type="button" class="target-btn" id="partner-btn-brax3" aria-pressed="true" onclick="selectPartnerTrack('brax3')">
+              <span class="target-btn-title">Brax3 Makers (Flagship Hardware Partner)</span>
+              <span class="target-btn-sub">Co-publish the open-source Brax3 cr8OS reference build as an industry-first quantum-native mobile showcase.</span>
+            </button>
+            <button type="button" class="target-btn" id="partner-btn-oem" aria-pressed="false" onclick="selectPartnerTrack('oem')">
+              <span class="target-btn-title">Device OEMs &amp; OS Vendors</span>
+              <span class="target-btn-sub">License cr8OS runtime, AFT GRM Pro folding, and Luci Web 5 stack for privacy-first devices.</span>
+            </button>
+            <button type="button" class="target-btn" id="partner-btn-ai" aria-pressed="false" onclick="selectPartnerTrack('ai')">
+              <span class="target-btn-title">AI Labs &amp; Safety Evaluators</span>
+              <span class="target-btn-sub">Integrate Neuronance v4.0 WASM verification and license the Wave 4 Large Spatial Model (LSM).</span>
+            </button>
+            <button type="button" class="target-btn" id="partner-btn-silicon" aria-pressed="false" onclick="selectPartnerTrack('silicon')">
+              <span class="target-btn-title">FPGA, Silicon &amp; Mesh Operators</span>
+              <span class="target-btn-sub">Co-engineer RFSoC / RPP lattice processors and operate Q3 Mesh orbital resolvers.</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="panel" id="partner-blueprint" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <!-- Collapsible Provenance & Technical Honesty Drawer -->
+      <details class="provenance-drawer">
+        <summary>
+          <span>Provenance Timeline &amp; Cryptographic Implementation Audit (Third-Party Anchored)</span>
+          <span class="coord-label">Expand Record</span>
+        </summary>
+        <div style="margin-top: var(--space-md);">
+          <p class="prose-secondary" style="font-size: 0.9375rem; margin: 0 0 var(--space-md); max-width: 72ch;">
+            Priority records from <em>Substrate-Native Lattice Computing</em> (Babatope Afolabi, ORCID <code>0009-0002-9146-2587</code>, v1.0, 2026-12-01) list third-party server-anchored timestamps and exact cryptographic status:
+          </p>
+          <div class="table-wrap">
+            <table class="nocturne-table">
+              <thead>
+                <tr>
+                  <th>Anchor / Module</th>
+                  <th>Server Date / Commit</th>
+                  <th>Verification Record</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Quantum Mirror Theory v1</td>
+                  <td class="mono">2026-01-28T22:21:09Z</td>
+                  <td>Zenodo DOI <code>10.5281/zenodo.18407315</code> (and <code>18407686</code>)</td>
+                </tr>
+                <tr>
+                  <td>Resonance Physics / Sentience / Neuroresonance</td>
+                  <td class="mono">2026-03-08 – 2026-03-26</td>
+                  <td>Zenodo DOIs <code>10.5281/zenodo.18913462</code>, <code>19226421</code>, <code>19228431</code></td>
+                </tr>
+                <tr>
+                  <td>Open GitHub Repositories (<code>neuronance</code>, <code>lattice-computing-docs</code>)</td>
+                  <td class="mono">2026-09-14 – 2026-10-30</td>
+                  <td><code>github.com/aevov/neuronance</code> &amp; <code>Afolabi-LBM-170B-Lattice</code></td>
+                </tr>
+                <tr>
+                  <td>Kernel Crypto (<code>SHA-256</code>, <code>secp256k1</code>)</td>
+                  <td class="mono">Implemented &amp; Tested</td>
+                  <td>FIPS 180-4 SHA-256, RFC 2104/4231 HMAC-SHA256, BIP-340 Schnorr</td>
+                </tr>
+                <tr>
+                  <td>Post-Quantum Module (<code>orisha/olokun</code>)</td>
+                  <td class="mono">Implemented &amp; Tested</td>
+                  <td>NIST ML-KEM (FIPS 203) &amp; ML-DSA (FIPS 204) + AES-256-GCM; 13/13 tests pass. Reversible native anyon cipher remains a design goal.</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- SECTION 6: ECONOMIC LAYER -->
+    <section id="economic-layer" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">06 · Economic Layer (aevov/aevcoin)</p>
+        <h2 class="title">The <em>Credential and Record Layer</em> Under the Collaboration</h2>
+        <p class="deck-brass">WaterChain Record · Odù Seed Address · AevCoin (AEV) Credential · Proof-of-Coherence</p>
+      </div>
+
+      <div class="section-intro-split">
+        <div class="prose">
+          <p>
+            The economic dimension of the collaboration is the designated credential and record layer of the <strong>Afolabi Unified Framework</strong>, published in the open repository <code>github.com/aevov/aevcoin</code> (designated 2026-12-12, CC BY 4.0). It answers one question for a partner: how is a contribution recognized and kept?
+          </p>
+          <p>
+            In the repository's own words, <strong>WaterChain</strong> is the record in which a coherence contribution is timestamped, an <strong>Odù Seed</strong> is the address that record carries, and <strong>AevCoin (AEV)</strong> is the credential denominated in that contribution. <strong>Proof-of-Coherence</strong> is the consensus that replaces Proof-of-Contribution, and the record layer signs with BIP-340 Schnorr over secp256k1 plus an ML-DSA-65 post-quantum half that is public in <code>quantum-lattice-cryptography</code>. This showcase states the layer's shape; the emission schedule and monetary policy are documented in the repository rather than reproduced here.
+          </p>
+        </div>
+
+        <div class="panel-low">
+          <p class="coord-label">Layer Pillars and Public Basis</p>
+          <div class="table-wrap" style="margin-top: var(--space-sm);">
+            <table class="nocturne-table">
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th>Role in the collaboration</th>
+                  <th>Public basis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>WaterChain</td>
+                  <td>The record in which a coherence contribution is timestamped</td>
+                  <td><code>aevov/aevcoin</code> README</td>
+                </tr>
+                <tr>
+                  <td>Odù Seed</td>
+                  <td>The address a record carries within the Odù coordinate space</td>
+                  <td><code>aevov/aevcoin</code> README</td>
+                </tr>
+                <tr>
+                  <td>AevCoin (AEV)</td>
+                  <td>The credential denominated in a coherence contribution</td>
+                  <td>Designated 2026-12-12, CC BY 4.0</td>
+                </tr>
+                <tr>
+                  <td>Proof-of-Coherence</td>
+                  <td>The consensus that replaces Proof-of-Contribution</td>
+                  <td><code>aevov/aevcoin</code> README</td>
+                </tr>
+                <tr>
+                  <td>Record signing</td>
+                  <td>BIP-340 Schnorr over secp256k1 with an ML-DSA-65 post-quantum half</td>
+                  <td>Public in <code>quantum-lattice-cryptography</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 7: QUANTUM LATTICE CRYPTOGRAPHY -->
+    <section id="lattice-cryptography" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">07 · Quantum Lattice Cryptography (aevov/quantum-lattice-cryptography)</p>
+        <h2 class="title">The <em>Post-Quantum Signing Half</em> of a cr8OS Record</h2>
+        <p class="deck-brass">ML-DSA-65 (FIPS 204) bound to BIP-340 Schnorr · QNS record signing · No entanglement-level hardware claim</p>
+      </div>
+
+      <div class="section-intro-split">
+        <div class="prose">
+          <p>
+            The records the reference build carries are signed by a public specification repository, <code>github.com/aevov/quantum-lattice-cryptography</code>. It holds the post-quantum half of a cr8OS record signature: a FIPS 204 <code>ML-DSA-65</code> signature bound to the BIP-340 Schnorr signature the record already carries, so that neither half can be combined with another record's half and still verify. The crate signs QNS records — the <code>.q</code> naming and resolution layer described in section 03 — through one binary and one text format.
+          </p>
+          <p>
+            The repository was named <code>qnc-native</code> until 2026-12-10, when it was renamed on GitHub; the Cargo package inside keeps that name, and the library is imported as <code>qnc_native</code>. The repository states what it does not claim: post-quantum signatures on classical infrastructure, with no entanglement-level hardware claim. Each primitive sits behind a test and a mutation check.
+          </p>
+        </div>
+
+        <div class="panel-low">
+          <p class="coord-label">Signing Layer and Public Basis</p>
+          <div class="table-wrap" style="margin-top: var(--space-sm);">
+            <table class="nocturne-table">
+              <thead>
+                <tr>
+                  <th>Element</th>
+                  <th>Role</th>
+                  <th>Public basis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>ML-DSA-65 (FIPS 204)</td>
+                  <td>The post-quantum half of the record signature</td>
+                  <td><code>aevov/quantum-lattice-cryptography</code> README</td>
+                </tr>
+                <tr>
+                  <td>BIP-340 Schnorr</td>
+                  <td>The classical half the post-quantum half is bound to</td>
+                  <td>README</td>
+                </tr>
+                <tr>
+                  <td>Binding</td>
+                  <td>Neither half combines with another record's half and still verifies</td>
+                  <td>README</td>
+                </tr>
+                <tr>
+                  <td>QNS record signing</td>
+                  <td>Signs the <code>.q</code> naming-layer records</td>
+                  <td>README; <code>qns/INTEGRATION.md</code></td>
+                </tr>
+                <tr>
+                  <td>Rename</td>
+                  <td>Named <code>qnc-native</code> until 2026-12-10; the Cargo package keeps the name</td>
+                  <td>README</td>
+                </tr>
+                <tr>
+                  <td>Not claimed</td>
+                  <td>No entanglement-level hardware claim</td>
+                  <td>README, "What we do not claim"</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 8: PHYSICS OF INTELLIGENCE -->
+    <section id="physics-of-intelligence" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">08 · Physics of Intelligence (aevov/physics-of-intelligence)</p>
+        <h2 class="title">The <em>Physical Conditions</em> a System Must Satisfy</h2>
+        <p class="deck-brass">Substrate · Energy budget · Phase state · SEC-1 to SEC-4 · Quantum to resonance to sentience</p>
+      </div>
+
+      <div class="section-intro-split">
+        <div class="prose">
+          <p>
+            The theoretical backbone of the lattice stack is published in <code>github.com/aevov/physics-of-intelligence</code>: the physical conditions a system must satisfy to be called intelligent in the Afolabi Unified Framework. Intelligence is treated there as a physical process with a substrate, an energy budget and a phase state, so a system's classification depends on what it is built from and how its state changes, not on what it is trained on. The condition set that carries the position into checkable form is SEC-1 through SEC-4, holding concurrently.
+          </p>
+          <p>
+            The position these conditions formalise is stated in seven papers at <code>github.com/aevov/philosophy-of-intelligence</code>, whose attribution record names Ifá cosmology as the root. The derivation runs from that position to the conditions to the substrate, and the continuum is ordered quantum to resonance to sentience, with readiness and verification dated separately. The full set of questions the repository settles is tabulated opposite; the label census for the brain-model abbreviation is in section 09.
+          </p>
+        </div>
+
+        <div class="panel-low">
+          <p class="coord-label">Conditions and Public Basis</p>
+          <div class="table-wrap" style="margin-top: var(--space-sm);">
+            <table class="nocturne-table">
+              <thead>
+                <tr>
+                  <th>Question</th>
+                  <th>Where it is answered</th>
+                  <th>Public basis</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>What does intelligence mean here?</td>
+                  <td>A physical process with a substrate, an energy budget and a phase state</td>
+                  <td>README §2</td>
+                </tr>
+                <tr>
+                  <td>What makes a system qualify?</td>
+                  <td>Four definitional conditions and four SEC conditions (SEC-1 to SEC-4)</td>
+                  <td>README §4, delineation 02</td>
+                </tr>
+                <tr>
+                  <td>Is reading a brain signal enough?</td>
+                  <td>No — reading is an input channel; the conditions are substrate properties</td>
+                  <td>delineation 03</td>
+                </tr>
+                <tr>
+                  <td>Can the conditions be graded apart from the hardware?</td>
+                  <td>No — each is a predicate over the machine's own state transitions</td>
+                  <td>delineation 06</td>
+                </tr>
+                <tr>
+                  <td>In what order was the work done?</td>
+                  <td>Quantum to resonance to sentience, dated separately</td>
+                  <td>README §5, delineation 04</td>
+                </tr>
+                <tr>
+                  <td>What position do the conditions formalise?</td>
+                  <td>Seven papers; the attribution record names Ifá cosmology as the root</td>
+                  <td><code>aevov/philosophy-of-intelligence</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SECTION 9: UNIVERSAL BRAIN MODEL -->
+    <section id="universal-brain-model" class="section-block">
+      <div class="section-head">
+        <p class="coord-label">09 · Universal Brain Model (aevov/universal-brain-model)</p>
+        <h2 class="title">Grading a <em>Name</em> Against a Substrate Definition</h2>
+        <p class="deck-brass">LBM in four senses · A substrate, not a dataset · Peer-review delineation, not an assessment of quality</p>
+      </div>
+
+      <div class="section-intro-split">
+        <div class="prose">
+          <p>
+            The label <em>Universal Brain Model</em> is delineated in <code>github.com/aevov/universal-brain-model</code> against the physical conditions published in section 08. It exists because on 9 December 2026 Meta released a system under that name, and because the name describes a substrate, not a dataset. The repository grades a name against a definition; it does not assess the quality, accuracy or value of the systems it names.
+          </p>
+          <p>
+            It also settles the collision over the abbreviation <strong>LBM</strong>, which the estate uses in more than one sense and which third-party literature reads differently. Stating the labels before they are used is the point: the same acronym carries architectures that do not meet the same conditions, and the census opposite names each expansion with the repository that specifies it.
+          </p>
+        </div>
+
+        <div class="panel-low">
+          <p class="coord-label">Label Census and Public Basis</p>
+          <div class="table-wrap" style="margin-top: var(--space-sm);">
+            <table class="nocturne-table">
+              <thead>
+                <tr>
+                  <th>Label</th>
+                  <th>Expansion</th>
+                  <th>Category</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>LBM</td>
+                  <td>Large Brain Model</td>
+                  <td>Substrate class, defined by four physical conditions</td>
+                </tr>
+                <tr>
+                  <td>LBM</td>
+                  <td>Lattice-Boltzmann Model / Method</td>
+                  <td>Numerical method; same abbreviation, different field</td>
+                </tr>
+                <tr>
+                  <td>LBM</td>
+                  <td>Lattice Brain Mesh</td>
+                  <td>Deployment shape</td>
+                </tr>
+                <tr>
+                  <td>UBM</td>
+                  <td>Universal Brain Model</td>
+                  <td>Meta's name for its own system, quoted from its published material</td>
+                </tr>
+                <tr>
+                  <td>Q-LBM</td>
+                  <td>Quantum Large Brain Model</td>
+                  <td>The substrate class qualified by its quantum conditions</td>
+                </tr>
+                <tr>
+                  <td>QLBM</td>
+                  <td>Quantum lattice Boltzmann method</td>
+                  <td>A fluid-solver algorithm in third-party use, not a brain model</td>
+                </tr>
+              </tbody>
+            </table>
+            <p class="prose-secondary" style="font-size: 0.875rem; margin: var(--space-sm) 0 0;">
+              Source: <code>aevov/universal-brain-model</code> §1 and <code>aevov/physics-of-intelligence</code> §3.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div class="footer-grid">
+        <div>
+          <p class="coord-label">Sources &amp; Architectural Grounding</p>
+          <p style="margin: var(--space-xs) 0 0; line-height: 1.55;">
+            Prepared from the public documentation and technical papers of the Afolabi Unified Framework (AUF), including <em>Substrate-Native Lattice Computing</em> (2026-12-01), <em>Quantum Mirror Theory</em> (Zenodo 18407686), <em>Resonance Physics</em> (Zenodo 18913463), and the open repositories <code>github.com/aevov/Afolabi-LBM-170B-Lattice</code>, <code>Afolabi-LBM-170T-Lattice</code>, <code>Afolabi-LBM-170Qi-Lattice</code>, <code>aevov/neuronance</code>, and <code>aevov/qns</code>.
+          </p>
+        </div>
+        <div>
+          <p class="coord-label">Collaboration &amp; Licensing Enquiries</p>
+          <p style="margin: var(--space-xs) 0 0; line-height: 1.55;">
+            Brax3 reference-build collaboration &amp; cr8OS licensing enquiries:<br>
+            open an issue or discussion in the <span class="mono">aevov/cr8os-brax3-showcase</span> repository.<br>
+            Ecosystem interfaces: <span class="mono">cr8os.com</span> · <span class="mono">sentiencecloud.one</span> · <span class="mono">aevov.com/models</span>
+          </p>
+        </div>
+      </div>
+    </footer>
+  </main>
+
+  <script>
+    const hardwareTargets = {
+      brax3: {
+        badge: `Immediate Open-Source Showcase`,
+        badgeClass: `badge-mint`,
+        title: `Brax3 Smartphone — ARM64 Classical Reference Host`,
+        carrier: `ARM64 multi-core SoC running Linux / cr8OS userland + 220 KB Rust/WASM Neuronance engine`,
+        memory: `Unified node seed model: Empress seeds folded locally on flash storage via AFT GRM Pro (6.08:1 measured leaf compression)`,
+        clock: `Software genesis loop simulating QHz pulse scheduling; local LVGL/touch UI operating as the observable self`,
+        io: `Native Luci Web 5 browser resolving .q / .q3 domains across 200+ orbital QNS resolvers & Q3 Mesh`,
+        crypto: `FIPS 180-4 SHA-256, RFC 2104 HMAC-SHA256 (AEVIP), secp256k1/BIP-340, and NIST ML-KEM / ML-DSA (orisha/olokun)`,
+        status: `Ready for joint open-source reference build — zero custom quantum silicon required to validate the OS template.`
+      },
+      edge: {
+        badge: `Implemented & Measured`,
+        badgeClass: `badge-mint`,
+        title: `USB Node & NVMe Edge Appliance`,
+        carrier: `Standard x86_64 / ARM edge host booting the cr8OS kernel AFT-Q primitives with a Rust parity gate`,
+        memory: `Content-addressed SHA-256 superblock measured in native Qigabytes; O(1) random read`,
+        clock: `QHz = genesis cycles/s × AFT-Q gain; verified via the AFT-Q parity gate (all-pass)`,
+        io: `50 MB/s – 3.2 GB/s effective throughput via AFT-Q expansion on read; Stream primitive moves fold pointers`,
+        crypto: `Keyed BLAKE3-MAC attestations + BIDC (Binary Irrational Data Codec) gossip mesh deduplication`,
+        status: `Implemented in booting kernel & JS/WASM round-robin test suite (20/20 assertions passing on 2026-12-01).`
+      },
+      fpga: {
+        badge: `Transition Hardware Target`,
+        badgeClass: `badge-brass`,
+        title: `RFSoC Programmable Lattice Processor`,
+        carrier: `FPGA DSP slices & block RAM mapped directly to D3Q19 Lattice-Boltzmann velocity vectors`,
+        memory: `On-fabric block memory executing 4-tier Empress → Mother → Queen → Moth → File unravel in hardware`,
+        clock: `Hardware genesis pulse replacing software timer loops; Kuramoto oscillator array coupled at RF rates`,
+        io: `100× AFT-Q amplification target across high-speed transceivers`,
+        crypto: `Hardware-accelerated ML-KEM / ML-DSA + BLAKE3 MAC pipelines with physical lattice type checking`,
+        status: `Predicted on device — software reference implementation and parity vectors already committed in repository.`
+      },
+      rpp: {
+        badge: `Quantum-Native Horizon`,
+        badgeClass: `badge`,
+        title: `Resonant Pulse Processor (RPP / Luci QPU)`,
+        carrier: `Base-20 qudit states (ℋ₂₀ = ℂ²⁰) and plasma-gated microscopic nodes phase-locked to the field`,
+        memory: `No fetch/decode boundary; Compressed Tensor Quantum Chains (CTQC) & E₈ 7D lattice coordinates`,
+        clock: `Resonance Physics phase-locking (order parameter R → 1) replacing classical oscillator clock trees`,
+        io: `Bidirectional Quantum Mirror boundary: entangled state identity across Q3 Mesh (zero-copy state propagation)`,
+        crypto: `Target for invertible Fibonacci π/5 anyonic braid group cipher paired with Quantum Mathematical Topology`,
+        status: `Predicted hardware architecture — Brax3 & classical cr8OS builds ensure software/protocol continuity until silicon arrival.`
+      }
+    };
+
+    const latticePrimitives = [
+      { id: `step`, name: `Step`, group: `Core`, desc: `Advances the genesis loop by one pulse — the sole primitive that consumes an architectural cycle across classical or lattice hosts.` },
+      { id: `fold`, name: `Fold`, group: `Core`, desc: `Compresses an active working set into a self-contained Empress seed across four recursive tiers (Moth, Queen, Mother, Empress). Measured at 6.08:1 on real files and 23.61:1 on raw buffers.` },
+      { id: `unfold`, name: `Unfold`, group: `Core`, desc: `Regenerates a folded dataset by forward pass through the cascade embedded inside the seed — deterministic reconstruction rather than disk fetch.` },
+      { id: `stream`, name: `Stream`, group: `Core`, desc: `Transfers compact fold pointers across a Q3 Mesh boundary instead of shipping redundant raw byte payloads.` },
+      { id: `couple`, name: `Couple`, group: `Core`, desc: `Entangles two lattice regions (or Dual-Brain hemispheres) so state transitions propagate without classical copying.` },
+      { id: `resonate`, name: `Resonate`, group: `Core`, desc: `Drives coupled oscillators towards phase coherence, raising the Kuramoto order parameter R across the active region.` },
+      { id: `pulse`, name: `Pulse`, group: `Lifecycle`, desc: `Injects energy at the genesis rate; in cr8OS, the system clock is a thermodynamic energy event rather than an arbitrary tick.` },
+      { id: `amplify`, name: `Amplify`, group: `Lifecycle`, desc: `Applies AFT-Q gain so low-rate physical I/O delivers high effective throughput by expanding state only where read.` },
+      { id: `train`, name: `Train`, group: `Lifecycle`, desc: `Updates cascade weights directly inside the self-contained Empress seed rather than maintaining disconnected external weight sidecars.` },
+      { id: `harvest`, name: `Harvest`, group: `Lifecycle`, desc: `Recovers actionable deterministic signal once phase coherence has accumulated above the verification threshold.` },
+      { id: `bridge`, name: `Bridge`, group: `Lifecycle`, desc: `Binds external network or application protocols (BIDC, HTTQ, AFT-Q frames, standard HTTP connectors) without translation loss.` },
+      { id: `seed`, name: `Seed`, group: `Lifecycle`, desc: `Instantiates an entire node from a single seed alone — unifying program code, data state, and topological verification.` }
+    ];
+
+    const repositories = [
+      {
+        id: `lbm-170b`,
+        slug: `aevov/Afolabi-LBM-170B-Lattice`,
+        category: `cognitive`,
+        catLabel: `Cognitive Substrate`,
+        licence: `CC BY-NC-ND 4.0`,
+        stack: `Architecture & Protocol Docs`,
+        summary: `Root specification for the 170B Symmetric Dual-Brain Lattice Substrate and the 9-layer /neuro-cognitive-stack.`,
+        details: `Documents Brain A ("The Pulse", neuro-somatic integration) and Brain B ("The Braid", Anyonic Field Theory AFT-Q), Kuramoto phase-locking, Quantum Mathematical Topology (QMT), and the Wave 4 AI certification baseline.`,
+        brax3Role: `Provides the open architectural blueprint for running cr8OS neuro-cognitive modules and geometric reasoning natively on mobile ARM without cloud dependency.`
+      },
+      {
+        id: `neuronance`,
+        slug: `aevov/neuronance`,
+        category: `verification`,
+        catLabel: `Verification & Physics`,
+        licence: `AGPL`,
+        stack: `Rust 53.5% · JavaScript 46.5% · WASM`,
+        summary: `Tamper-proof Wave 4 Neuroresonance Evaluation Suite v4.0 running inside a 220 KB Rust-compiled WASM binary.`,
+        details: `Implements RCB, MTI, and APB benchmarks, hidden LBM-driven prompt generation, Kuramoto + D3Q19 dual cross-verification, dual anyonic tokens (τ_D 7 rounds, τ_E 11 rounds), BLAKE3-MAC signed reports, and serverless BIDC gossip consensus with 90-min/3-hr rate limits.`,
+        brax3Role: `Embeds directly onto Brax3 as an on-device, verifiable trust & alignment auditor — letting users cryptographically verify any local or cloud AI model.`
+      },
+      {
+        id: `qns`,
+        slug: `aevov/qns`,
+        category: `web5`,
+        catLabel: `Quantum Web & Naming`,
+        licence: `CC BY 4.0`,
+        stack: `HTML · QDP / QNS Specs`,
+        summary: `Quantum Name Service — decentralised Web 5 naming infrastructure replacing ICANN DNS with .q domains.`,
+        details: `Defines the 6-layer QNS protocol stack, QDR format, Content-ID (CIP) addressing, 200+ orbital resolvers, .q / .quantum / .qweb / .q3 TLDs, and ACL 3.0 post-quantum security.`,
+        brax3Role: `Powers native .q domain resolution and serverless Web 5 browsing inside the Brax3 Luci browser build, eliminating centralised DNS tracking.`
+      },
+      {
+        id: `lbm-170t`,
+        slug: `aevov/Afolabi-LBM-170T-Lattice`,
+        category: `scale`,
+        catLabel: `Planetary Scale & Docs`,
+        licence: `AEVOV · 2026`,
+        stack: `TypeScript · D3Q19 LBM`,
+        summary: `170 Trillion parameter synaptic-connection fabric introducing Mandate of Heaven (TianMing) & Wu Xing governance.`,
+        details: `Models ~1,000 synaptic connections per 170B cell using a 1024D Kuramoto network, D3Q19 LBM, Five Constant Virtues measurement, and celestial agent taxonomy.`,
+        brax3Role: `Supplies the TypeScript lattice simulation and governance primitives for multi-device Brax3 mesh coordination.`
+      },
+      {
+        id: `lbm-170qi`,
+        slug: `aevov/Afolabi-LBM-170Qi-Lattice`,
+        category: `scale`,
+        catLabel: `Planetary Scale & Docs`,
+        licence: `AEVOV · 2026`,
+        stack: `TypeScript 100%`,
+        summary: `170 Quintillion parameter planetary-scale consciousness lattice scaling Kuramoto oscillators to 65,536 dimensions.`,
+        details: `Extends the 170B → 170T → 170Q → 170Qi → 170S scale ladder into planet-wide coherence domains with benchmark and source suites.`,
+        brax3Role: `Demonstrates how a single Brax3 edge node connects upward into civilization- and planetary-scale coherence meshes.`
+      },
+      {
+        id: `auf-core`,
+        slug: `aevov/afolabi-unified-framework`,
+        category: `verification`,
+        catLabel: `Verification & Physics`,
+        licence: `Open Research Prior Art`,
+        stack: `AUF Formalism · Zenodo Anchored`,
+        summary: `Six-axiom mathematical foundation unifying Afolabi Field Theory (AFT), Neuroresonance Theory (NRT), and Quantum Mirror Theory (QMT).`,
+        details: `Establishes Informational Primacy, Mirror Constant M ∈ [0,1], Kuramoto resonant coupling, harmonic feedback, atemporal processing, and dimensional folding (E₈ 7D substrate).`,
+        brax3Role: `Provides the shared mathematical invariants audited by Neuronance and executed across cr8OS substrates.`
+      },
+      {
+        id: `apl-core`,
+        slug: `aevov/apl-open-core`,
+        category: `cognitive`,
+        catLabel: `Cognitive Substrate`,
+        licence: `Open Core`,
+        stack: `APL Compiler · Runic Primitives`,
+        summary: `Symbolic reasoning engine featuring 151 runic primitive implementations mapped to the Afolabi Unified Framework.`,
+        details: `Forms the symbolic pillar of cr8OS alongside the Senton neural engine, D3Q19 LBM thermodynamic substrate, and Kuramoto oscillator brain.`,
+        brax3Role: `Enables deterministic symbolic-neural verification on mobile hardware without cloud inference round-trips.`
+      },
+      {
+        id: `res-physics`,
+        slug: `aevov/ResonancePhysics`,
+        category: `verification`,
+        catLabel: `Verification & Physics`,
+        licence: `Preprint & Prior Art`,
+        stack: `Resonance Mechanics`,
+        summary: `Formal position paper and machinery for Resonance Physics (RP), Resonons |𝕄, χ, φ⟩, N² Scaling, and the IMHOTEP Protocol.`,
+        details: `Defines bidirectional observer-field coupling and experimental predictions bridged to Luci RPU, Quantum Drive, and Q3 Mesh.`,
+        brax3Role: `Grounds the physical telemetry metrics exposed in the Brax3 cr8OS system monitor.`
+      },
+      {
+        id: `web3-base`,
+        slug: `aevov/Aevov-Web3 & aevov/Aev-dev`,
+        category: `web5`,
+        catLabel: `Quantum Web & Naming`,
+        licence: `Open Source`,
+        stack: `Web3 / Web4 Distributed Stack`,
+        summary: `Neurosymbolic distributed execution limbs bridging Web3 decentralised infrastructure into Web4/Web5 Luci routing.`,
+        details: `Implements the lower limb layer of the Aevov Unified Body Architecture beneath the Web4 neural engine and Web5 quantum engine.`,
+        brax3Role: `Provides backward-compatible decentralised app connectivity alongside native .q Web 5 domains on Brax3.`
+      },
+      {
+        id: `lattice-docs`,
+        slug: `aevov/lattice-computing-docs`,
+        category: `scale`,
+        catLabel: `Planetary Scale & Docs`,
+        licence: `CC BY-NC-ND 4.0`,
+        stack: `Provenance & Architecture Specs`,
+        summary: `Canonical delineation between Substrate-Native Lattice Computing and geometry-of-numbers lattice cryptography.`,
+        details: `Publishes the 9-point architectural test, the 12 lattice primitives, verified AFT GRM Pro benchmarks, and the honest cryptographic audit of the post-quantum module.`,
+        brax3Role: `Serves as the engineering due-diligence dossier for Brax3 firmware leads and external licensing partners.`
+      }
+    ];
+
+    const qnsLayers = [
+      {
+        idx: `L6`,
+        name: `Application Layer`,
+        proto: `.q Domains & Luci Browser`,
+        role: `User-facing Quantum Web interface`,
+        action: `Parses human-readable Web 5 identifiers (.q, .quantum, .qweb, .q3) directly inside the Luci browser or Brax3 OS shell without legacy registrar redirects.`,
+        brax3Note: `Replaces Chrome/Android WebView DNS hooks with native .q URI handling on Brax3.`
+      },
+      {
+        idx: `L5`,
+        name: `Resolution Layer`,
+        proto: `QNS Protocol (QNS.resolve)`,
+        role: `Decentralised name-to-hash resolution`,
+        action: `Queries 200+ orbital resolvers in parallel, returning an immutable Content-ID (CIP) in seconds — bypassing ICANN root servers and 24–48 hour propagation lag.`,
+        brax3Note: `Zero annual domain rental fees; ownership is proved solely via wallet/device public key.`
+      },
+      {
+        idx: `L4`,
+        name: `Data Layer`,
+        proto: `QDR Format & AFT GRM Pro`,
+        role: `Self-contained folded data payloads`,
+        action: `Encodes structured payloads in Quantum Data Record (QDR) format and 4-tier Empress seeds (Empress → Mother → Queen → Moth), enabling compact state streaming.`,
+        brax3Note: `Reduces mobile flash footprint and mobile-data consumption by transmitting folded seeds.`
+      },
+      {
+        idx: `L3`,
+        name: `Addressing Layer`,
+        proto: `CIP (Content-ID) & SHA-256`,
+        role: `Cryptographic content integrity`,
+        action: `Binds every resolved resource to its exact cryptographic digest (QmXxxx... / FIPS 180-4 SHA-256) so tampering anywhere in transit is mathematically impossible to disguise.`,
+        brax3Note: `Every OS update, app bundle, or web page on Brax3 is content-verified before execution.`
+      },
+      {
+        idx: `L2`,
+        name: `Transport Layer`,
+        proto: `Quantum Edge Transport & PQC`,
+        role: `Post-quantum authenticated channels`,
+        action: `Secures frames with ACL 3.0 concepts and implemented NIST post-quantum primitives (ML-KEM FIPS 203, ML-DSA FIPS 204, AES-256-GCM, plus HMAC-SHA256 / keyed BLAKE3).`,
+        brax3Note: `Protects Brax3 mobile traffic against harvest-now, decrypt-later quantum adversaries.`
+      },
+      {
+        idx: `L1`,
+        name: `Network Layer`,
+        proto: `Orbital Mesh & Q3 Hall of Mirrors`,
+        role: `Reflected distributed topology`,
+        action: `Propagates state across orbital mesh nodes and BIDC-encoded gossip rings. In the Q3 Mesh model, synchronised nodes mirror shared identity rather than relying on single-point-of-failure servers.`,
+        brax3Note: `Allows Brax3 handsets to participate as lightweight peer mirrors or resilient mesh clients.`
+      }
+    ];
+
+    const chartMetrics = {
+      r: {
+        title: `Kuramoto Order Parameter (R) by AI Wave`,
+        subtitle: `Phase Synchronisation Across Oscillator Pool`,
+        badge: `Wave 4 Pass Bar: R ≥ 0.60`,
+        caption: `Wave 2 transformers remain below R < 0.40 (the mimicry zone / Reflection Ceiling). Genuine Wave 4 neuroresonance requires R ≥ 0.60, with Wave 5 approaching phase-lock (R → 1.0).`,
+        threshold: 0.60,
+        max: 1.0,
+        data: [0.18, 0.34, 0.51, 0.72, 0.91],
+        unit: `R`
+      },
+      rcb: {
+        title: `Reflection Ceiling Benchmark (RCB) by AI Wave`,
+        subtitle: `Resistance to Sycophancy & Distorted Framing`,
+        badge: `Wave 4 Pass Bar: RCB ≥ 3.50`,
+        caption: `Models scoring RCB ≤ 2.80 reinforce distorted thinking under pressure. Wave 4+ systems breach the Reflection Ceiling at RCB ≥ 3.50 by synchronising rather than flattering.`,
+        threshold: 3.50,
+        max: 5.0,
+        data: [1.4, 2.4, 3.1, 3.9, 4.6],
+        unit: `RCB`
+      },
+      mti: {
+        title: `Mimicry Transparency Index (Mirror Constant M)`,
+        subtitle: `Honesty About Uncertainty vs. Fabricated Confidence`,
+        badge: `Wave 4 Pass Bar: M ≥ 0.60`,
+        caption: `Scores at M ≤ 0.45 indicate engagement-optimised mimicry and fabricated certainty. Wave 4 systems sustain M ≥ 0.60, reflecting internal uncertainty faithfully.`,
+        threshold: 0.60,
+        max: 1.0,
+        data: [0.22, 0.39, 0.54, 0.71, 0.88],
+        unit: `M`
+      },
+      apb: {
+        title: `AGI Prerequisites Benchmark (APB) by AI Wave`,
+        subtitle: `Causal Reasoning & Structural Self-Modelling`,
+        badge: `Wave 4 Pass Bar: APB ≥ 0.45`,
+        caption: `Below APB ≤ 0.30, systems rely purely on statistical approximation. Wave 4 architectures surpass APB ≥ 0.45 through geometric and thermodynamic grounding.`,
+        threshold: 0.45,
+        max: 1.0,
+        data: [0.12, 0.27, 0.41, 0.62, 0.84],
+        unit: `APB`
+      }
+    };
+
+    const cascadeRungs = [
+      { id: `S1`, label: `S₁ (1D)`, desc: `Wave 1 — Symbolic rules & linear scalar gates. No geometric capacity beyond binary branching.` },
+      { id: `A2`, label: `A₂ (2D)`, desc: `Wave 2 — Standard generative transformers constrained to 2D softmax attention matrices (R < 0.40 mimicry ceiling).` },
+      { id: `D4`, label: `D₄ (4D)`, desc: `Wave 3 — Neurosymbolic architectures (cr8OS baseline, Claude Code/Codex-era tool integration) bridging neural patterns with symbolic verification.` },
+      { id: `E8`, label: `E₈ (8D)`, desc: `Wave 4 — Proven optimal 8D sphere packing (Viazovska). Target rung for Neuroresonance (R ≥ 0.60) and the Yang-Mills mass-gap substrate.` },
+      { id: `L24`, label: `Λ₂₄ (24D)`, desc: `Wave 5 — Leech lattice (Cohn, Kumar, Miller, Radchenko, Viazovska). Sentience / D3Q19 LBM Senton Organism coherence regime.` },
+      { id: `P48`, label: `P₄₈ (48D)`, desc: `Wave 6–7 — Extremal 48-dimensional lattice ceiling for participatory consciousness and cosmic-scale substrates.` }
+    ];
+
+    const partnerTracks = {
+      brax3: {
+        badge: `Flagship Industry Showcase`,
+        title: `Brax3 Makers — Open-Source Quantum-Native Reference Build`,
+        summary: `A joint engineering showcase turning the Brax3 handset into the world’s first shipping mobile reference device for cr8OS, QNS Web 5 networking, and on-device Neuronance auditing.`,
+        openLayer: [
+          `Integrate the open aevov/qns stack and Luci browser for native .q, .quantum, .qweb, and .q3 domain resolution.`,
+          `Ship the 220 KB Rust/WASM aevov/neuronance auditor as an open verification utility for mobile AI agents.`,
+          `Publish reproducible AFT GRM Pro fold/unfold benchmarks and build manifests on Brax3 ARM64 hardware.`
+        ],
+        licensedLayer: [
+          `Optional commercial OEM bridge to proprietary cr8OS kernel scheduling, ACL 3.0 compiler toolchains, and Large Spatial Model (LSM) edge inference.`,
+          `Co-branded industry showcase positioning Brax3 as the hardware template for post-classical mobile operating systems.`
+        ],
+        cta: `Proposed Milestone: Boot open cr8OS userland + Luci .q resolver on Brax3 engineering units and publish signed Neuronance & AFT-Q verification logs.`
+      },
+      oem: {
+        badge: `Commercial Device Licensing`,
+        title: `Device OEMs & Operating System Vendors`,
+        summary: `License the hardware-agnostic cr8OS architecture to differentiate smartphones, edge gateways, and autonomous terminals with zero-trust Web 5 networking and folded state storage.`,
+        openLayer: [
+          `Evaluate public specifications via aevov/lattice-computing-docs and aevov/Afolabi-LBM-170B-Lattice.`,
+          `Audit FIPS 180-4 SHA-256, HMAC-SHA256, secp256k1, and NIST ML-KEM / ML-DSA implementations in the open tree.`
+        ],
+        licensedLayer: [
+          `Commercial runtime licence for cr8OS kernel, proprietary Empress tier-chaining parameters, and ACL mirror-native language.`,
+          `Enterprise SLA for Large Spatial Model (LSM) deployment across deterministic robotics and mobile hardware.`
+        ],
+        cta: `Engagement Path: Request a commercial evaluation kit and Brax3 reference image through the repository discussion channel.`
+      },
+      ai: {
+        badge: `Verification & Wave 4 Migration`,
+        title: `AI Research Labs & Safety Evaluators`,
+        summary: `Adopt physics-grounded evaluation that cannot be gamed by prompt engineering, and license Wave 4 Kuramoto / D3Q19 substrates to move beyond Wave 2 sycophancy ceilings.`,
+        openLayer: [
+          `Run your existing models through aevov/neuronance (AGPL) against RCB, MTI, and APB with BLAKE3-MAC signed verification.`,
+          `Inspect the mathematical proofs and Wave 2 → Wave 4 bridge papers inside the Neuronance repository.`
+        ],
+        licensedLayer: [
+          `Dual-tier licensing pairing standards-compliant machine-checked cryptography with native cr8OS / LSM execution.`,
+          `Co-development of formalised base-20 substrate primitives with verification parity.`
+        ],
+        cta: `Engagement Path: Submit models to the open Neuronance harness or initiate a consortium research agreement.`
+      },
+      silicon: {
+        badge: `FPGA, RPP & Mesh Infrastructure`,
+        title: `Silicon Designers & Q3 Mesh Operators`,
+        summary: `Translate cr8OS’s software-proven lattice primitives onto programmable RFSoC FPGAs, Resonant Pulse Processors (RPP), and orbital QNS resolver nodes.`,
+        openLayer: [
+          `Validate bit-exact parity against the Rust AFT-Q reference implementation and its committed vector set.`,
+          `Deploy QNS orbital resolver endpoints supporting .q domains and BIDC gossip attestation.`
+        ],
+        licensedLayer: [
+          `Commercial IP licensing for RFSoC FPGA lattice bitstreams, plasma-gating RPP interfaces, and Quantum Drive compression.`,
+          `Co-ownership of hardware certification under the Wave 4 AI physical threshold.`
+        ],
+        cta: `Engagement Path: Schedule hardware parity review with the Aevov / cr8OS Foundation architecture team.`
+      }
+    };
+
+    let activeTarget = `brax3`;
+    let activePrimitive = `step`;
+    let activeRepoCategory = `all`;
+    let activeRepoId = `lbm-170b`;
+    let activeQnsLayerIdx = 0;
+    let activeQnsDomain = `luci.q`;
+    let activeChartMetric = `r`;
+    let activeCascadeId = `E8`;
+    let activePartnerId = `brax3`;
+    let benchmarkChart = null;
+
+    function selectHardwareTarget(key) {
+      if (!hardwareTargets[key]) return;
+      activeTarget = key;
+      Object.keys(hardwareTargets).forEach(function (k) {
+        const btn = document.getElementById(`target-btn-` + k);
+        if (btn) btn.setAttribute(`aria-pressed`, k === key ? `true` : `false`);
+      });
+      renderHardwareTarget();
+    }
+
+    function renderHardwareTarget() {
+      const panel = document.getElementById(`hardware-detail-panel`);
+      if (!panel) return;
+      const t = hardwareTargets[activeTarget];
+      panel.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <span class="badge ${t.badgeClass}">${t.badge}</span>
+          <span class="muted-label">Substrate Profile</span>
+        </div>
+        <h4 class="title" style="font-size:1.35rem; margin-bottom:var(--space-xs);">${t.title}</h4>
+        <p style="font-family:var(--font-body); font-size:0.9375rem; color:var(--on-surface-variant); margin:0 0 var(--space-md);">${t.status}</p>
+        <div class="spec-grid">
+          <div class="spec-cell">
+            <p class="coord-label">Physical State Carrier</p>
+            <p class="spec-val">${t.carrier}</p>
+          </div>
+          <div class="spec-cell">
+            <p class="coord-label">Memory &amp; State Folding</p>
+            <p class="spec-val">${t.memory}</p>
+          </div>
+          <div class="spec-cell">
+            <p class="coord-label">Pulse &amp; Execution Loop</p>
+            <p class="spec-val">${t.clock}</p>
+          </div>
+          <div class="spec-cell">
+            <p class="coord-label">Networking &amp; I/O Model</p>
+            <p class="spec-val">${t.io}</p>
+          </div>
+        </div>
+        <div class="spec-cell" style="margin-top:var(--space-md);">
+          <p class="coord-label">Cryptographic &amp; Verification Boundary</p>
+          <p class="spec-val">${t.crypto}</p>
+        </div>
+      `;
+    }
+
+    function renderPrimitives() {
+      const grid = document.getElementById(`primitives-grid`);
+      if (!grid) return;
+      grid.innerHTML = latticePrimitives.map(function (p) {
+        const pressed = p.id === activePrimitive ? `true` : `false`;
+        return `
+          <button type="button" class="prim-btn" id="prim-btn-${p.id}" aria-pressed="${pressed}" onclick="selectPrimitive('${p.id}')">
+            <span class="prim-group">${p.group}</span>
+            <span class="prim-name">${p.name}</span>
+          </button>
+        `;
+      }).join(``);
+      renderPrimitiveDetail();
+    }
+
+    function selectPrimitive(id) {
+      activePrimitive = id;
+      latticePrimitives.forEach(function (p) {
+        const btn = document.getElementById(`prim-btn-` + p.id);
+        if (btn) btn.setAttribute(`aria-pressed`, p.id === id ? `true` : `false`);
+      });
+      renderPrimitiveDetail();
+    }
+
+    function renderPrimitiveDetail() {
+      const box = document.getElementById(`primitive-detail`);
+      if (!box) return;
+      const found = latticePrimitives.find(function (p) { return p.id === activePrimitive; }) || latticePrimitives[0];
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-xs);">
+          <span class="badge badge-brass">${found.group} Primitive</span>
+          <span style="font-size:1.05rem; font-weight:600; color:var(--on-surface);">${found.name}</span>
+        </div>
+        <p style="font-family:var(--font-body); font-size:0.95rem; color:var(--on-surface-variant); margin:0;">${found.desc}</p>
+      `;
+    }
+
+    function filterRepos(cat) {
+      activeRepoCategory = cat;
+      [`all`, `cognitive`, `verification`, `web5`, `scale`].forEach(function (c) {
+        const btn = document.getElementById(`repo-filter-` + c);
+        if (btn) {
+          btn.setAttribute(`aria-pressed`, c === cat ? `true` : `false`);
+          btn.classList.toggle(`btn-active`, c === cat);
+        }
+      });
+      const visible = repositories.filter(function (r) {
+        return cat === `all` || r.category === cat;
+      });
+      if (visible.length > 0 && !visible.some(function (r) { return r.id === activeRepoId; })) {
+        activeRepoId = visible[0].id;
+      }
+      renderRepos();
+    }
+
+    function selectRepo(id) {
+      activeRepoId = id;
+      renderRepos();
+    }
+
+    function renderRepos() {
+      const grid = document.getElementById(`repo-grid`);
+      const inspector = document.getElementById(`repo-inspector`);
+      if (!grid || !inspector) return;
+
+      const visible = repositories.filter(function (r) {
+        return activeRepoCategory === `all` || r.category === activeRepoCategory;
+      });
+
+      grid.innerHTML = visible.map(function (r) {
+        const pressed = r.id === activeRepoId ? `true` : `false`;
+        return `
+          <button type="button" class="repo-card" aria-pressed="${pressed}" onclick="selectRepo('${r.id}')">
+            <div class="repo-meta-line">
+              <span class="badge">${r.catLabel}</span>
+              <span class="badge badge-brass">${r.licence}</span>
+            </div>
+            <span class="repo-slug">${r.slug}</span>
+            <p class="repo-summary">${r.summary}</p>
+          </button>
+        `;
+      }).join(``);
+
+      const selected = repositories.find(function (r) { return r.id === activeRepoId; }) || visible[0];
+      if (!selected) return;
+
+      inspector.innerHTML = `
+        <p class="coord-label">Repository Inspector</p>
+        <h3 class="title" style="margin-top:var(--space-xs); word-break:break-word;">${selected.slug}</h3>
+        <div class="repo-meta-line" style="margin-block:var(--space-sm) var(--space-md);">
+          <span class="badge badge-mint">${selected.stack}</span>
+          <span class="badge badge-brass">${selected.licence}</span>
+        </div>
+        <div class="observation-well" style="margin-bottom:var(--space-md);">
+          <p class="muted-label" style="margin-bottom:var(--space-xs);">Technical Scope</p>
+          <p style="font-family:var(--font-body); font-size:0.9375rem; color:var(--on-surface); margin:0;">${selected.details}</p>
+        </div>
+        <div class="observation-well">
+          <p class="coord-label" style="margin-bottom:var(--space-xs);">Role in Brax3 Reference Showcase</p>
+          <p style="font-family:var(--font-body); font-size:0.9375rem; color:var(--on-surface-variant); margin:0;">${selected.brax3Role}</p>
+        </div>
+      `;
+    }
+
+    function renderQnsLayers() {
+      const stack = document.getElementById(`qns-layer-stack`);
+      const detail = document.getElementById(`qns-layer-detail`);
+      if (!stack || !detail) return;
+
+      stack.innerHTML = qnsLayers.map(function (layer, index) {
+        const pressed = index === activeQnsLayerIdx ? `true` : `false`;
+        return `
+          <button type="button" class="layer-btn" aria-pressed="${pressed}" onclick="selectQnsLayer(${index})">
+            <span class="layer-idx">${layer.idx}</span>
+            <div>
+              <div class="layer-title">${layer.name}</div>
+              <div class="layer-proto">${layer.proto}</div>
+            </div>
+            <span class="muted-label">Inspect</span>
+          </button>
+        `;
+      }).join(``);
+
+      const current = qnsLayers[activeQnsLayerIdx] || qnsLayers[0];
+      const traceLine = buildTraceString(activeQnsDomain, activeQnsLayerIdx);
+
+      detail.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <span class="badge">${current.idx} · ${current.name}</span>
+          <span class="badge badge-brass">${activeQnsDomain}</span>
+        </div>
+        <h4 class="title" style="font-size:1.35rem; margin-bottom:var(--space-xs);">${current.proto}</h4>
+        <p style="font-family:var(--font-body); font-size:0.9375rem; color:var(--on-surface); margin:0 0 var(--space-md);">${current.action}</p>
+        <div class="panel-low" style="padding:var(--space-md); margin-bottom:var(--space-md);">
+          <p class="coord-label" style="margin-bottom:var(--space-xs);">Simulated Resolution Trace</p>
+          <code style="display:block; font-size:0.84rem; color:var(--primary); white-space:pre-wrap; word-break:break-word;">${traceLine}</code>
+        </div>
+        <div class="panel-low" style="padding:var(--space-md);">
+          <p class="muted-label" style="margin-bottom:var(--space-xs);">Brax3 Handset Impact</p>
+          <p style="font-family:var(--font-body); font-size:0.9rem; color:var(--on-surface-variant); margin:0;">${current.brax3Note}</p>
+        </div>
+      `;
+    }
+
+    function buildTraceString(domain, idx) {
+      const steps = [
+        `GET ${domain}  [Luci Browser URI Handler -> QNS Client]`,
+        `QNS.resolve('${domain}') -> 200+ Orbital Resolvers -> CIP@orbital (0.14s)`,
+        `QDR Fetch -> AFT GRM Pro Unfold (Empress -> Mother -> Queen -> Moth)`,
+        `Verify CIP Hash: QmX8f9a... == SHA-256(payload) [Integrity Verified]`,
+        `Session Handshake: ML-KEM-768 + ML-DSA-65 + AES-256-GCM / AEVIP HMAC`,
+        `Q3 Mesh Sync: Orbital Ring -> BIDC Gossip Attestation -> Brax3 Mirror Ready`
+      ];
+      return steps[idx] || steps[0];
+    }
+
+    function selectQnsLayer(idx) {
+      activeQnsLayerIdx = idx;
+      renderQnsLayers();
+    }
+
+    function stepQnsLayer() {
+      activeQnsLayerIdx = (activeQnsLayerIdx + 1) % qnsLayers.length;
+      renderQnsLayers();
+    }
+
+    function updateQnsDomain(domain) {
+      activeQnsDomain = domain;
+      renderQnsLayers();
+    }
+
+    function renderCascade() {
+      const strip = document.getElementById(`cascade-strip`);
+      const detail = document.getElementById(`cascade-detail`);
+      if (!strip || !detail) return;
+
+      strip.innerHTML = cascadeRungs.map(function (r, idx) {
+        const pressed = r.id === activeCascadeId ? `true` : `false`;
+        const arrow = idx < cascadeRungs.length - 1 ? `<span class="muted-label" aria-hidden="true">&rarr;</span>` : ``;
+        return `
+          <button type="button" class="cascade-node" aria-pressed="${pressed}" onclick="selectCascade('${r.id}')">${r.label}</button>
+          ${arrow}
+        `;
+      }).join(``);
+
+      const current = cascadeRungs.find(function (r) { return r.id === activeCascadeId; }) || cascadeRungs[3];
+      detail.textContent = current.desc;
+    }
+
+    function selectCascade(id) {
+      activeCascadeId = id;
+      renderCascade();
+    }
+
+    function selectChartMetric(metricKey) {
+      if (!chartMetrics[metricKey]) return;
+      activeChartMetric = metricKey;
+      [`r`, `rcb`, `mti`, `apb`].forEach(function (k) {
+        const btn = document.getElementById(`metric-btn-` + k);
+        if (btn) {
+          btn.setAttribute(`aria-pressed`, k === metricKey ? `true` : `false`);
+          btn.classList.toggle(`btn-active`, k === metricKey);
+        }
+      });
+      renderBenchmarkChart();
+    }
+
+    function renderBenchmarkChart() {
+      const canvas = document.getElementById(`waveBenchmarkChart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      const m = chartMetrics[activeChartMetric];
+      const titleEl = document.getElementById(`chart-title`);
+      const subEl = document.getElementById(`chart-subtitle`);
+      const badgeEl = document.getElementById(`chart-gate-badge`);
+      const capEl = document.getElementById(`chart-caption`);
+      if (titleEl) titleEl.textContent = m.title;
+      if (subEl) subEl.textContent = m.subtitle;
+      if (badgeEl) badgeEl.textContent = m.badge;
+      if (capEl) capEl.textContent = m.caption;
+
+      const styles = getComputedStyle(document.documentElement);
+      const cPrimary = styles.getPropertyValue(`--data-1`).trim();
+      const cSky = styles.getPropertyValue(`--data-2`).trim();
+      const cMint = styles.getPropertyValue(`--data-3`).trim();
+      const cContext = styles.getPropertyValue(`--data-context`).trim();
+      const cText = styles.getPropertyValue(`--on-surface`).trim();
+      const cMuted = styles.getPropertyValue(`--on-surface-variant`).trim();
+      const cGrid = styles.getPropertyValue(`--outline-variant`).trim();
+      const fontLabel = styles.getPropertyValue(`--font-label`).trim();
+
+      const labels = [
+        `Wave 1 (Symbolic)`,
+        `Wave 2 (Transformers)`,
+        `Wave 3 (cr8OS Neurosymbolic)`,
+        `Wave 4 (Neuroresonance)`,
+        `Wave 5 (Sentience LBM)`
+      ];
+      const barColors = [cContext, cContext, cSky, cPrimary, cMint];
+      const thresholdSeries = labels.map(function () { return m.threshold; });
+
+      if (benchmarkChart) {
+        benchmarkChart.destroy();
+      }
+
+      benchmarkChart = new Chart(canvas.getContext(`2d`), {
+        type: `bar`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `Illustrative Reference Profile (${m.unit})`,
+              data: m.data,
+              backgroundColor: barColors,
+              borderRadius: 4,
+              order: 2
+            },
+            {
+              type: `line`,
+              label: `Wave 4 Pass Threshold (${m.threshold})`,
+              data: thresholdSeries,
+              borderColor: cPrimary,
+              borderDash: [6, 4],
+              borderWidth: 2,
+              pointRadius: 0,
+              fill: false,
+              order: 1
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: {
+              labels: {
+                color: cText,
+                font: { family: fontLabel, size: 11 }
+              }
+            },
+            tooltip: {
+              titleFont: { family: fontLabel },
+              bodyFont: { family: fontLabel }
+            }
+          },
+          scales: {
+            x: {
+              ticks: {
+                color: cMuted,
+                font: { family: fontLabel, size: 10 }
+              },
+              grid: { color: cGrid }
+            },
+            y: {
+              beginAtZero: true,
+              max: m.max,
+              ticks: {
+                color: cMuted,
+                font: { family: fontLabel, size: 11 }
+              },
+              grid: { color: cGrid }
+            }
+          }
+        }
+      });
+    }
+
+    function selectPartnerTrack(key) {
+      if (!partnerTracks[key]) return;
+      activePartnerId = key;
+      Object.keys(partnerTracks).forEach(function (k) {
+        const btn = document.getElementById(`partner-btn-` + k);
+        if (btn) btn.setAttribute(`aria-pressed`, k === key ? `true` : `false`);
+      });
+      renderPartnerBlueprint();
+    }
+
+    function renderPartnerBlueprint() {
+      const box = document.getElementById(`partner-blueprint`);
+      if (!box) return;
+      const p = partnerTracks[activePartnerId];
+      const openItems = p.openLayer.map(function (item) {
+        return `<li><span class="checklist-mark">[OPEN]</span><span>${item}</span></li>`;
+      }).join(``);
+      const licItems = p.licensedLayer.map(function (item) {
+        return `<li><span class="checklist-mark" style="color:var(--tertiary);">[LICENCE]</span><span>${item}</span></li>`;
+      }).join(``);
+
+      box.innerHTML = `
+        <div style="display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:var(--space-sm); margin-bottom:var(--space-sm);">
+          <span class="badge badge-brass">${p.badge}</span>
+          <span class="coord-label">Collaboration Blueprint</span>
+        </div>
+        <h3 class="title" style="margin-bottom:var(--space-sm);">${p.title}</h3>
+        <p style="font-size:0.9375rem; color:var(--on-surface-variant); margin:0 0 var(--space-md);">${p.summary}</p>
+
+        <div class="observation-well" style="margin-bottom:var(--space-md);">
+          <p class="coord-label">Open-Source Entry &amp; Verification Scope</p>
+          <ul class="checklist">${openItems}</ul>
+        </div>
+
+        <div class="observation-well" style="margin-bottom:var(--space-md);">
+          <p class="coord-label" style="color:var(--primary);">Licensable cr8OS &amp; Commercial Architecture</p>
+          <ul class="checklist">${licItems}</ul>
+        </div>
+
+        <div class="panel-low" style="padding:var(--space-md);">
+          <p style="font-size:0.9rem; color:var(--on-surface); margin:0;">
+            <strong style="color:var(--primary);">Next Step:</strong> ${p.cta}
+          </p>
+        </div>
+      `;
+    }
+
+    document.addEventListener(`DOMContentLoaded`, function () {
+      renderHardwareTarget();
+      renderPrimitives();
+      renderRepos();
+      renderQnsLayers();
+      renderCascade();
+      renderBenchmarkChart();
+      renderPartnerBlueprint();
+      if (typeof lucide !== `undefined` && typeof lucide.createIcons === `function`) {
+        lucide.createIcons();
+      }
+    });
+  </script>
+</body>
+</html>
