@@ -20,7 +20,54 @@ An industry collaboration showcase for the cr8OS quantum-native reference build,
 
 ## Public anchors
 
-The showcase links these public repositories: `aevov/neuronance`, `aevov/qns`, `aevov/Afolabi-LBM-170B-Lattice`, `aevov/afolabi-unified-framework`, `aevov/quantum-lattice-cryptography`, `aevov/physics-of-intelligence`, `aevov/philosophy-of-intelligence`, `aevov/universal-brain-model`, and `aevov/aevcoin`. Each subsystem claim in the page traces to one of them.
+The showcase links these public repositories: `aevov/neuronance`, `aevov/qns`,
+`aevov/Afolabi-LBM-170B-Lattice`, `aevov/afolabi-unified-framework`, `aevov/quantum-lattice-cryptography`,
+`aevov/physics-of-intelligence`, `aevov/philosophy-of-intelligence`, `aevov/universal-brain-model`, and
+`aevov/aevcoin`. Each subsystem claim in the page traces to one of them. The page does not link the platform
+designation record, so `aevov/opensi` is absent from that list: the section below names it.
+
+## Platform designation
+
+The physics and brain-model layers of the showcase describe a substrate. The substrate class those layers sit on
+carries a platform designation the estate publishes as a separate record,
+[`aevov/opensi`](https://github.com/aevov/opensi), rendered as a Space at
+[`wpwakanda/opensi`](https://huggingface.co/spaces/wpwakanda/opensi). Its
+[`DESIGNATION.md`](https://github.com/aevov/opensi/blob/ec442ce2111a04d607ee997af6a224718d6d098e/DESIGNATION.md)
+is read here at commit `ec442ce2111a04d607ee997af6a224718d6d098e`: 3,901 bytes, SHA-256
+`8c131ce544d0ce36a6770ad023556a11e17b3d652fba2472f3130a9f7d55f421`. The copy served from
+`https://raw.githubusercontent.com/aevov/opensi/ec442ce2111a04d607ee997af6a224718d6d098e/DESIGNATION.md` read
+the same 3,901 bytes and the same digest on 2026-12-14. The Space's project root
+`https://huggingface.co/spaces/wpwakanda/opensi` answers HTTP 200, and its pages are read at
+[`index.html`](https://wpwakanda-opensi.static.hf.space/index.html) and
+[`conditions.html`](https://wpwakanda-opensi.static.hf.space/conditions.html), both HTTP 200: a page suffix added
+to the Hub route answers 404, which is why the two page forms are cited on the static host. The beat grid on
+those pages is an original rhythm and colour arrangement of the record's own status column. No lyric, melody,
+recording, artist's name or likeness appears there, and nothing there implies that any performer or rights holder
+is involved with this estate.
+
+The relation is a naming relation and it runs one way. Open SI names the substrate class; the conditions that
+decide membership in it are the ones [`aevov/thermics`](https://github.com/aevov/thermics) states, read at commit
+`4b1de42b0f25e265120229e603f317a8c26749d5` in
+[`CONDITIONS.md`](https://github.com/aevov/thermics/blob/4b1de42b0f25e265120229e603f317a8c26749d5/CONDITIONS.md):
+33,232 bytes, SHA-256 `ba9b2f199aa7ac6a99da774489ab844aaae98ff256b4306ccb2d171e851ccff7`, the four definitional
+conditions C-1 to C-4 and the four relational conditions SEC-1 to SEC-4, each carrying the status that record
+prints for it, including the rows it states it has not graded. This repository names the designation and links it.
+It takes no grade from it, adds no condition to that set, and states no capability claim for the Brax3 build on
+the strength of the class name.
+
+The designation publishes a definition carrying a status on every row rather than an enforceable exclusion over
+the words "SI" or "Open SI", so general, commercial and political use of those words by others is not contested
+here. The estate holds none of the seven conventional labels for the name, being `.com`, `.io`, `.ai`, `.net`,
+`.org`, `.dev` and `.app`, and the record's inventory reads all seven resolving to registrations this estate does
+not hold, so this section does not say the name is absent from the domain system. What that inventory states is
+narrower, and it is
+[NAME-INVENTORY.md:78](https://github.com/aevov/opensi/blob/ec442ce2111a04d607ee997af6a224718d6d098e/NAME-INVENTORY.md#L78)
+read on 2026-12-14: `.quantum` and `.q` carry no delegation in the root, so the absence of `opensi.quantum` from
+the domain system is a property of those top-level labels and not of the string `opensi`, and the ask for
+`opensi.q` at the resolve route returned no connection, so no answer was returned to grade. The route the estate
+uses for the name runs through the Quantum Name Service, specified in
+[`aevov/qns-specification`](https://github.com/aevov/qns-specification), which a conventional browser does not
+resolve without the estate's extension or native browser.
 
 ## Viewing
 
