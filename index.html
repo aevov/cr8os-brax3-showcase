@@ -1153,7 +1153,7 @@
                 <tr>
                   <td>Ownership</td>
                   <td>Annual rental fees</td>
-                  <td>Cryptographic ownership; name tiers priced by length</td>
+                  <td>Renewal priced by name length; the record is held by the owner&rsquo;s key rather than by a registrar</td>
                 </tr>
               </tbody>
             </table>
@@ -1173,6 +1173,9 @@
           <p>
             QNS name registration is tiered by the length of the name. Longer, less-scarce names are free to register; shorter names carry a scarcity price. Each figure below is an <em>initiation price</em>: it holds for the first 100,000 registrations, rises by $1 for every additional 100,000 registrations, and locks at the price reached once registrations pass 1,000,000.
           </p>
+          <p>
+            Every priced tier renews. The 14&ndash;11 character tier runs on a five-year term that renews every five years for as long as the name is held; the 10&ndash;7, 6&ndash;4, 3-character and 2-character tiers renew annually. The Model column states the term for each tier. No tier is sold outright: what the fee buys is the renewal right attached to the record, and the record itself is held by the owner&rsquo;s key.
+          </p>
         </div>
         <div class="table-wrap" style="margin-top: var(--space-sm);">
           <table class="nocturne-table">
@@ -1186,18 +1189,19 @@
             </thead>
             <tbody>
               <tr><td>Open</td><td>15+ characters</td><td>Registration</td><td>Free</td></tr>
-              <tr><td>Standard one-time</td><td>14&ndash;11 characters</td><td>One-time</td><td>$100</td></tr>
+              <tr><td>Standard five-year</td><td>14&ndash;11 characters</td><td>Renews every 5 years</td><td>$100 / 5 years</td></tr>
               <tr><td>Standard annual</td><td>10&ndash;7 characters</td><td>Yearly renewal</td><td>$9.99 / year</td></tr>
               <tr><td>Short</td><td>6&ndash;4 characters</td><td>Yearly renewal</td><td>$50&ndash;300 / year</td></tr>
-              <tr><td>Premium</td><td>3 characters</td><td>One-time</td><td>$300&ndash;3,000</td></tr>
-              <tr><td>Ultra-Premium</td><td>2 characters</td><td>One-time</td><td>$5,000&ndash;15,000</td></tr>
-              <tr><td>Reserved</td><td>1 character</td><td>Platform reserved</td><td>Not available</td></tr>
+              <tr><td>Premium</td><td>3 characters</td><td>Yearly renewal</td><td>$300&ndash;3,000 / year</td></tr>
+              <tr><td>Ultra-Premium</td><td>2 characters</td><td>Yearly renewal</td><td>$5,000&ndash;15,000 / year</td></tr>
+              <tr><td>Reserved by length</td><td>1 character</td><td>Platform reserved</td><td>Not available</td></tr>
+              <tr><td>Reserved by holder class</td><td>Any length</td><td>Government and public-institution reserved</td><td>Not available</td></tr>
               <tr><td>Company / Brand</td><td>Any length (verified)</td><td>Value-based</td><td>Priced to the company&rsquo;s capacity</td></tr>
             </tbody>
           </table>
         </div>
         <p class="kpi-note" style="margin-top: var(--space-sm);">
-          Company and verified brand names are not sold at a flat one-time fee. Their price reflects the value and capacity of the organisation claiming them, so a large company&rsquo;s name cannot be acquired at a low tier by an unrelated party.
+          Company and verified brand names are not sold at a flat fee. Their price reflects the value and capacity of the organisation claiming them, so a large company&rsquo;s name cannot be acquired at a low tier by an unrelated party. Government and public-institution names are reserved by holder class and are not offered at any tier, at any length: a name belonging to a state, a court, a ministry, a public health or education authority, or an elected office is withheld from registration so that it cannot be held by an unrelated party at all.
         </p>
       </div>
 
@@ -1890,7 +1894,7 @@
         proto: `QNS Protocol (QNS.resolve)`,
         role: `Decentralised name-to-hash resolution`,
         action: `Queries 200+ orbital resolvers in parallel, returning an immutable Content-ID (CIP) in seconds — bypassing ICANN root servers and 24–48 hour propagation lag.`,
-        brax3Note: `No ICANN-style annual rental; name tiers are priced by length, and ownership is proved solely via wallet/device public key.`
+        brax3Note: `Renewal is priced by name length on a published term rather than by a registrar's rental schedule; ownership is proved solely via wallet/device public key, and the record is held by that key.`
       },
       {
         idx: `L4`,
