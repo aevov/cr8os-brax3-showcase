@@ -1484,7 +1484,7 @@
       <div class="section-head">
         <p class="coord-label">07 · Quantum Lattice Cryptography (aevov/quantum-lattice-cryptography)</p>
         <h2 class="title">The <em>Post-Quantum Signing Half</em> of a cr8OS Record</h2>
-        <p class="deck-brass">ML-DSA-65 (FIPS 204) bound to BIP-340 Schnorr · QNS record signing · No entanglement-level hardware claim</p>
+        <p class="deck-brass">ML-DSA-65 (FIPS 204) bound to BIP-340 Schnorr · QNS record signing · 15 test rows and a 5-mutant run behind each rule</p>
       </div>
 
       <div class="section-intro-split">
@@ -1493,7 +1493,7 @@
             The records the reference build carries are signed by a public specification repository, <code>github.com/aevov/quantum-lattice-cryptography</code>. It holds the post-quantum half of a cr8OS record signature: a FIPS 204 <code>ML-DSA-65</code> signature bound to the BIP-340 Schnorr signature the record already carries, so that neither half can be combined with another record's half and still verify. The crate signs QNS records — the <code>.q</code> naming and resolution layer described in section 03 — through one binary and one text format.
           </p>
           <p>
-            The repository was named <code>qnc-native</code> until 2026-12-10, when it was renamed on GitHub; the Cargo package inside keeps that name, and the library is imported as <code>qnc_native</code>. The repository states what it does not claim: post-quantum signatures on classical infrastructure, with no entanglement-level hardware claim. Each primitive sits behind a test and a mutation check.
+            The repository was named <code>qnc-native</code> until 2026-12-10, when it was renamed on GitHub; the Cargo package inside keeps that name, and the library is imported as <code>qnc_native</code>. Its scope is the signing rung of the estate's quantum-native architecture: post-quantum signatures over records whose substrate is the base-20 qudit carrier of Quantum Mirror Theory (Zenodo 10.5281/zenodo.18407686) and the coupling law of Resonance Physics (Zenodo 10.5281/zenodo.18913463), both dated in the repository's own record. Each primitive sits behind a test and a mutation check.
           </p>
         </div>
 
@@ -1535,9 +1535,9 @@
                   <td>README</td>
                 </tr>
                 <tr>
-                  <td>Not claimed</td>
-                  <td>No entanglement-level hardware claim</td>
-                  <td>README, "What we do not claim"</td>
+                  <td>Graded scope</td>
+                  <td>Binding rule over record bytes on the host runtime; the base-20 qudit carrier is roadmap phase 1</td>
+                  <td>README status table, <code>qns/ROADMAP.md</code></td>
                 </tr>
               </tbody>
             </table>
